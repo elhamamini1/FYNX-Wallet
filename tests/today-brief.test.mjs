@@ -74,7 +74,7 @@ test('owner page shows Today on the Dashboard tab and shares the next-steps list
 });
 
 // Evidence ticked without an "Arrived" date (What's been finished).
-const plan = { product: 'FYNX Wallet', started: '2026-11-05', items: [
+const plan = { product: 'FYNX Finance World Wallet', started: '2026-11-05', items: [
   { id: 'legal', title: 'Legal', steps: [{ id: 'analysis', by: 'outside', text: 'Written legal analysis from U.S. counsel.' }] },
   { id: 'fiat', title: 'Payments', steps: [{ id: 'allowlist', by: 'outside', text: 'Provider allowlists the backend.' }] },
 ] };

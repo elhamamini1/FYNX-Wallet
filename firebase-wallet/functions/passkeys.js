@@ -14,9 +14,9 @@ export async function registrationOptions(db, user) {
   const existing = await db.collection('fynxWalletPasskeys').where('uid', '==', user.uid).get();
   if (existing.size >= 5) fail('resource-exhausted', 'Remove a passkey before adding another.');
   const options = await generateRegistrationOptions({
-    rpName: 'FYNX Wallet', rpID: RP_ID,
+    rpName: 'FYNX Finance World Wallet', rpID: RP_ID,
     userID: new Uint8Array(Buffer.from(hash(user.uid), 'hex')),
-    userName: user.email, userDisplayName: 'FYNX Wallet owner',
+    userName: user.email, userDisplayName: 'FYNX Finance World Wallet owner',
     attestationType: 'none',
     excludeCredentials: existing.docs.map(d => ({ id: d.data().id })),
     authenticatorSelection: { residentKey: 'required', userVerification: 'required' },

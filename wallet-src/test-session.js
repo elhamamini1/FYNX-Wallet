@@ -112,7 +112,7 @@ const haveLine = have => have.length ? have.map(n => needShort[n]).join(', ') : 
 
 // A plan to print or keep beside you (before starting). No notes, addresses or transaction IDs.
 export function planMarkdown(planned, { have = [], date = new Date() } = {}) {
-  const L = ['# FYNX Wallet: test session plan', '', `Made ${stamp(date.getTime())} UTC. Time: ${planned.minutes} minutes. With you: ${haveLine(have)}.`, ''];
+  const L = ['# FYNX Finance World Wallet: test session plan', '', `Made ${stamp(date.getTime())} UTC. Time: ${planned.minutes} minutes. With you: ${haveLine(have)}.`, ''];
   if (!planned.steps.length) L.push('Nothing fits this session. Try more time or tick what you have with you.');
   else {
     L.push(`${planned.steps.length} ${planned.steps.length === 1 ? 'test' : 'tests'}, about ${planned.total} minutes. Record each result in Launch readiness as you go.`, '');
@@ -128,7 +128,7 @@ export function planMarkdown(planned, { have = [], date = new Date() } = {}) {
 // `appendix`: extra lines placed before the closing line (the time each test took).
 export function sessionSummary(session, plan, records, { date = new Date(), appendix = [] } = {}) {
   const p = sessionProgress(session, plan, records);
-  const L = ['# FYNX Wallet: test session results', '', `Session started ${stamp(session.started)} UTC${session.finished ? `, finished ${stamp(session.finished)} UTC` : `, summary made ${stamp(date.getTime())} UTC`}. Planned: ${p.total} ${p.total === 1 ? 'test' : 'tests'} in ${session.minutes} minutes. With you: ${haveLine(session.have)}.`, '',
+  const L = ['# FYNX Finance World Wallet: test session results', '', `Session started ${stamp(session.started)} UTC${session.finished ? `, finished ${stamp(session.finished)} UTC` : `, summary made ${stamp(date.getTime())} UTC`}. Planned: ${p.total} ${p.total === 1 ? 'test' : 'tests'} in ${session.minutes} minutes. With you: ${haveLine(session.have)}.`, '',
     `Recorded ${p.recorded} of ${p.total}: ${p.passed} passed, ${p.failed} failed, ${p.skipped} not applicable.`, ''];
   for (const r of p.rows) L.push(`- ${r.recorded ? resultLabels[r.result] : 'Not recorded'}: ${md(shortStep(r.step))} (${md(r.gate.title)})`);
   if (p.failed) L.push('', 'Failed tests come first in the next session for a retest.');

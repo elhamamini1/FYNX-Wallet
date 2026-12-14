@@ -23,7 +23,7 @@ const pick = a => context.chooseWallet(a);
 
 test('wallet chooser renders on the Learn page with a shareable deep link and an On this page chip', () => {
   const { app, context: c } = loadSite('#learn/chooser');
-  assert.equal(c.document.title, 'Learn crypto · FYNX Wallet');
+  assert.equal(c.document.title, 'Learn crypto · FYNX Finance World Wallet');
   assert.match(app.innerHTML, /id="lt-chooser"/);
   assert.match(app.innerHTML, /href="#learn\/chooser" data-target="lt-chooser"/);
   for (const [id, , opts] of c.chooserQuestions) for (const [v] of opts) assert.ok(app.innerHTML.includes(`name="choose-${id}" value="${v}"`), `${id}=${v}`);
@@ -78,7 +78,7 @@ test('every answer combination gives a complete suggestion whose links open real
     assert.doesNotMatch(html, /undefined|<script|on\w+=/i);
     for (const m of html.matchAll(/href="#([^"]+)"/g)) links.add(m[1]);
   }
-  for (const link of links) assert.notEqual(loadSite(`#${link}`).context.document.title, 'Page not found · FYNX Wallet', link);
+  for (const link of links) assert.notEqual(loadSite(`#${link}`).context.document.title, 'Page not found · FYNX Finance World Wallet', link);
 });
 
 test('homepage links to the first lesson and the chooser; new glossary term routes', () => {

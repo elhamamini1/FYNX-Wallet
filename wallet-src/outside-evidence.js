@@ -222,7 +222,7 @@ const clean = s => String(s ?? '').replace(/\s+/g, ' ').trim();
 // and what is missing. `rows`: [{ id, title }] in display order. No notes, names or document text.
 export function evidenceSummary(log, rows, { date = new Date() } = {}) {
   const stamp = date.toISOString().slice(0, 16).replace('T', ' ');
-  const L = ['# FYNX Wallet: evidence received from outside parties', '', `Made ${stamp} UTC from the ticks in the Launch readiness hand-off lists. Attach the documents themselves: a tick alone is not evidence, and no checklist step is marked done from this list.`, ''];
+  const L = ['# FYNX Finance World Wallet: evidence received from outside parties', '', `Made ${stamp} UTC from the ticks in the Launch readiness hand-off lists. Attach the documents themselves: a tick alone is not evidence, and no checklist step is marked done from this list.`, ''];
   const byParty = new Map();
   for (const r of rows) {
     const st = evidenceState(r.id, log.entries[r.id]);

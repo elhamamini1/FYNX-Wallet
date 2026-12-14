@@ -6,7 +6,7 @@ import { launchHistory, historyMarkdown, weekCount } from '../wallet-src/launch-
 
 // A small checklist: the lawyer's analysis unlocks the terms step and the country review.
 const plan = {
-  product: 'FYNX Wallet', started: '2026-11-05',
+  product: 'FYNX Finance World Wallet', started: '2026-11-05',
   items: [
     { id: 'legal', title: 'Legal', steps: [
       { id: 'analysis', by: 'outside', text: 'Written legal analysis from U.S. counsel.' },

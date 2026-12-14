@@ -1,6 +1,6 @@
 # FYNX Wallet waitlist operations
 
-The public frontend is https://ea-la.github.io/FYNX-Wallet/. Work in this repository; legacy externally hosted prototypes are outside this workflow and must not be redeployed.
+The public frontend is https://www.fynxfinanceworld.com/wallet/. Work in this repository; legacy externally hosted prototypes are outside this workflow and must not be redeployed.
 
 ## Deployment scope
 
@@ -24,9 +24,9 @@ Use an authenticated Firebase CLI account. Never commit tokens, service-account 
 
 ## App Check and access
 
-The reCAPTCHA Enterprise score key named `FYNX Wallet GitHub Pages` allows only `ea-la.github.io`. It uses the default App Check minimum score of 0.5 and a one-hour token lifetime. The public site key belongs in `public-site/firebase-config.js`; it is not a secret. Do not add localhost to the production key or relax enforcement for testing.
+The reCAPTCHA Enterprise score key named `FYNX Wallet GitHub Pages` allows only `www.fynxfinanceworld.com`. It uses the default App Check minimum score of 0.5 and a one-hour token lifetime. The public site key belongs in `public-site/firebase-config.js`; it is not a secret. Do not add localhost to the production key or relax enforcement for testing.
 
-The function enforces App Check and also checks the exact Wallet app ID, so a token from another Firebase app in the same project is rejected. Browser CORS allows `https://ea-la.github.io`; CORS is not the authorization boundary. Project-wide App Check enforcement for other services is unchanged.
+The function enforces App Check and also checks the exact Wallet app ID, so a token from another Firebase app in the same project is rejected. Browser CORS allows `https://www.fynxfinanceworld.com`; CORS is not the authorization boundary. Project-wide App Check enforcement for other services is unchanged.
 
 The existing Firestore rules permit only authorized administrators on otherwise unmatched collections, including `fynxWalletWaitlist`. No rules deployment is necessary. A narrow deny would not override a broad matching allow: recheck the effective rules if the project rules change in future.
 

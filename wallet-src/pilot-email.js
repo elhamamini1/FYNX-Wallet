@@ -119,10 +119,10 @@ export function draftEmail(kind = 'invite', { answers = {}, plan = null, records
 
   let subject, lines;
   if (kind === 'invite') {
-    subject = 'Your invitation to the FYNX Wallet pilot';
+    subject = 'Your invitation to the FYNX Finance World Wallet pilot';
     lines = [
       'Hello,', '',
-      `Thank you for joining the FYNX Wallet waitlist. We are opening FYNX Wallet to a small first group of ${size} in ${states}, and we would like to invite you to be one of them.`, '',
+      `Thank you for joining the FYNX Finance World Wallet waitlist. We are opening FYNX Finance World Wallet to a small first group of ${size} in ${states}, and we would like to invite you to be one of them.`, '',
       'What to expect', `- ${walletLine}`, `- ${limitLine}`,
       ...(feeLine(feeKeep) ? [`- ${feeLine(feeKeep)}`] : []),
       '- Blockchain transfers cannot be reversed once they are confirmed, and crypto prices can change quickly.',
@@ -133,13 +133,13 @@ export function draftEmail(kind = 'invite', { answers = {}, plan = null, records
       '- Not interested right now? Reply “no thanks”. To be removed from the waitlist completely, reply “remove me”.', '',
       'Help and safety', `- ${help}`, `- ${safety}`, '',
       'Thank you,', sign, COMPANY, '',
-      'You are receiving this because you joined the FYNX Wallet waitlist.',
+      'You are receiving this because you joined the FYNX Finance World Wallet waitlist.',
     ];
   } else {
-    subject = 'Reminder: your place in the FYNX Wallet pilot';
+    subject = 'Reminder: your place in the FYNX Finance World Wallet pilot';
     lines = [
       'Hello,', '',
-      `A short reminder: we invited you to the FYNX Wallet pilot, a small first group of ${size} in ${states}, and we have not heard back yet.`, '',
+      `A short reminder: we invited you to the FYNX Finance World Wallet pilot, a small first group of ${size} in ${states}, and we have not heard back yet.`, '',
       `If you would like to take part, reply to this email by ${by} and tell us which state you live in. After that date we will offer your place to the next person on the waitlist. This is the only reminder we will send.`, '',
       `Before you start, please read the customer terms, privacy notice and risk disclosures: ${terms}`, '',
       'Not interested right now? Reply “no thanks”. To be removed from the waitlist completely, reply “remove me”.', '',

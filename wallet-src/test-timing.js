@@ -119,7 +119,7 @@ export function timingLines(timings) {
 // A list for the engineer (or Claude) to correct the estimates in launch-checklist.json.
 export function correctionsMarkdown(plan, log, { date = new Date() } = {}) {
   const fixes = estimateCorrections(plan, log), measured = Object.keys(log || {}).length;
-  const L = ['# FYNX Wallet: test time estimates to correct', '', `Made ${date.toISOString().slice(0, 16).replace('T', ' ')} UTC from ${measured} measured ${measured === 1 ? 'test' : 'tests'} (the middle of up to ${KEEP_PER_TEST} measurements each).`, ''];
+  const L = ['# FYNX Finance World Wallet: test time estimates to correct', '', `Made ${date.toISOString().slice(0, 16).replace('T', ' ')} UTC from ${measured} measured ${measured === 1 ? 'test' : 'tests'} (the middle of up to ${KEEP_PER_TEST} measurements each).`, ''];
   if (!fixes.length) L.push('Every measured test is close to its estimate. Nothing to correct.');
   else {
     L.push('Change `minutes` for these steps in wallet-src/launch-checklist.json:', '');

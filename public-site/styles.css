@@ -99,3 +99,10 @@
 .practice-q{font-size:14px;font-weight:600;margin:16px 0 8px}.practice-choices{display:flex;gap:10px;flex-wrap:wrap}.practice-choices .button,.practice .scam-result .button{margin-top:0;min-height:44px;min-width:130px}.practice-choices .button:disabled{opacity:.45;cursor:default}.practice-choices .button[aria-pressed="true"]{opacity:1;outline:2px solid #202122;outline-offset:2px}
 .practice .scam-result .button{margin-top:14px}.practice-links{font-size:13px}.practice .scam-result:focus{outline:none}
 @media(max-width:600px){.practice-choices .button{flex:1;min-width:0}}
+
+/* Two lines keep the full identity readable beside the wallet label on phones. */
+.brand .brand-name{display:inline-flex;flex-direction:column;align-items:flex-start;font-weight:800;line-height:1;white-space:nowrap}
+.brand .brand-name em{margin-top:4px;font:700 9px/1.15 Arial,sans-serif;letter-spacing:.095em;text-transform:uppercase}
+@media(max-width:600px){.brand .brand-name em{font-size:8px;letter-spacing:.06em}}
+.wordmark{font-size:min(8.4vw,104px);letter-spacing:-.06em;line-height:1.22}
+@media(max-width:400px){.topbar .globalnav .button{display:none}.topbar .globalnav .menu-toggle{display:inline-flex}}

@@ -102,7 +102,7 @@ test('headline and markdown: fixed words and dates only, honest about the starti
   const h = launchHistory(mini, records, { today: TODAY, weeks: 2 });
   assert.equal(historyHeadline(h), '5 of 7 launch steps finished (71%): 2 were already done when the checklist started on 5 Nov 2026, 2 finished since; 2 this week.');
   const text = historyMarkdown(h, { generated: new Date(T('2026-11-11T12:00:00')) });
-  assert.match(text, /^# FYNX Wallet launch history/);
+  assert.match(text, /^# FYNX Finance World Wallet launch history/);
   assert.match(text, /## Week of 9 Nov 2026 \(2 steps\)/);
   assert.match(text, /- 2026-11-10 · Engineering · Gate A: Engineering thing two$/m);
   assert.match(text, /- 2026-11-09 · You · Gate A: Owner test one$/m);

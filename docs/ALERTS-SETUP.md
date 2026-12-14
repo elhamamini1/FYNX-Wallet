@@ -68,5 +68,5 @@ If no email arrives: check the channel address, the spam folder, and that the qu
 ## What this does not cover
 
 - Backups and a restore drill (separate steps in the same gate).
-- Uptime checks of the public website (GitHub Pages) — optional; add a Monitoring **Uptime check** for `https://ea-la.github.io/FYNX-Wallet/` if wanted.
+- Uptime checks of the public website (GitHub Pages) — optional; add a Monitoring **Uptime check** for `https://www.fynxfinanceworld.com/wallet/` if wanted.
 - Any change to function code, IAM or Firebase configuration. This guide only adds alerting.

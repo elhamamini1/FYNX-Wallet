@@ -1,6 +1,12 @@
 # Verified website releases
 
-GitHub Pages uses the **Verify and publish FYNX Wallet** Actions workflow. A main-branch push must finish the verification job before its deployment job can run. Pull requests run checks without publishing.
+GitHub Pages uses the **Verify and publish FYNX Finance World Wallet** Actions workflow. A main-branch push must finish the verification job before its deployment job can run. Pull requests run checks without publishing.
+
+## Finance World deployment
+
+The canonical site is `https://www.fynxfinanceworld.com/wallet/`. The older project URL redirects in `wallet-route.js`. The main website pins a verified copy of the wallet artifact. After a successful build from a clean wallet commit, run `node scripts/package-wallet.cjs ../FYNX-Wallet/_site` in FYNX-web, review the wallet diff and publish it with the main site. Verify the manifest and assets on **both** hosts. Updating the wallet repository alone does not update the main domain.
+
+The December 14 domain change uses the deployed owner handler from `189ab2d` with the new origin, passkey identity, dashboard and current dependency locks. The main branch also has unreleased data services and a real-money switch. Review them separately before deploying a newer handler. Keep owner-only authorization, exact-origin checks, App Check and testnet limits in place. The waitlist has its own scoped deployment. Reverting a domain change also requires coordinating the App Check key, allowed origins, WebAuthn relying party and the wallet challenge URL.
 
 ## What blocks publication
 

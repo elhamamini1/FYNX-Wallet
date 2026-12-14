@@ -32,11 +32,11 @@ export const ACCESS_SERVICES = [
     links: [['Billing', 'https://console.cloud.google.com/billing']],
   },
   {
-    id: 'github', core: true, name: 'GitHub (EA-LA)',
+    id: 'github', core: true, name: 'GitHub (elhamamini1)',
     controls: 'The code, the public website and this owner page are published from it: a change there changes what everyone sees.',
     check: 'Two-factor authentication on (a passkey or security key is best), recovery codes saved offline, only trusted collaborators, no installed app or deploy key you do not recognise.',
     people: 'Count the people listed under Collaborators, plus you.',
-    links: [['Password and authentication', 'https://github.com/settings/security'], ['Collaborators', 'https://github.com/EA-LA/FYNX-Wallet/settings/access'], ['Installed apps', 'https://github.com/settings/installations']],
+    links: [['Password and authentication', 'https://github.com/settings/security'], ['Collaborators', 'https://github.com/elhamamini1/FYNX-Wallet/settings/access'], ['Installed apps', 'https://github.com/settings/installations']],
   },
   {
     id: 'inbox', core: true, name: 'Team inbox (fynxteam5@gmail.com)',

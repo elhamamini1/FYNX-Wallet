@@ -24,7 +24,7 @@ const cases = c.practiceCases;
 const right = Object.fromEntries(cases.map(x => [x[0], x[4]]));
 
 test('practice renders on the Security page with a deep link, an On this page chip and the first situation', () => {
-  assert.equal(c.document.title, 'Security · FYNX Wallet');
+  assert.equal(c.document.title, 'Security · FYNX Finance World Wallet');
   assert.match(app.innerHTML, /id="sec-practice"/);
   assert.match(app.innerHTML, /href="#security\/practice" data-target="sec-practice"/);
   assert.match(app.innerHTML, /href="#security\/practice">Try ten real-life situations/);

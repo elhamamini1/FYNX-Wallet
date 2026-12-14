@@ -8,12 +8,12 @@ export const DRILL_KEY = 'fynx-owner-incident-drill-v1';
 export const DRILL_STEP = stepKey('operations', 'drill');
 export const MIN_PEOPLE = 2;
 const MAX_NAME = 60, MAX_FOLLOW = 140, MAX_PEOPLE = 12, MAX_HISTORY = 5, NOTE_MAX = 280;
-const REPO = 'https://github.com/EA-LA/FYNX-Wallet/blob/main/docs';
+const REPO = 'https://github.com/elhamamini1/FYNX-Wallet/blob/main/docs';
 
 // The seven stages follow "Incident response" in docs/OPERATIONS.md, in order.
 export const STAGES = [
   { id: 'record', title: 'Write down what is happening', procedure: 'Record the UTC start time, the affected function or page and its version, what people see, and any request IDs. Never paste tokens, email addresses, signatures or keys into a public GitHub issue.' },
-  { id: 'contain', title: 'Contain only what is affected', procedure: 'Contain only the affected FYNX Wallet service: hide wallet actions in the frontend or deploy a deny-all handler to fynxWalletWorkspace. Do not switch off unrelated services in the shared project or rewrite shared rules. Keep the public waitlist up if it is not affected.' },
+  { id: 'contain', title: 'Contain only what is affected', procedure: 'Contain only the affected FYNX Finance World Wallet service: hide wallet actions in the frontend or deploy a deny-all handler to fynxWalletWorkspace. Do not switch off unrelated services in the shared project or rewrite shared rules. Keep the public waitlist up if it is not affected.' },
   { id: 'accounts', title: 'Protect accounts and wallets', procedure: 'For an owner account compromise: in Firebase Authentication disable the account or revoke its sessions, remove compromised passkeys, and recover the Google account through Google’s official process. Signing out in a browser does not revoke a stolen token. For a wallet compromise, follow the wallet maker’s recovery process. FYNX cannot reverse on-chain signatures or recover a phrase, and never asks for one.' },
   { id: 'evidence', title: 'Keep the evidence', procedure: 'Preserve the restricted logs and deployment records. Compare the source code, function revisions, access permissions (IAM), sign-in domains and App Check settings with the release records. Check other apps in the shared project if their credentials may be affected.' },
   { id: 'notify', title: 'Decide who must be told', procedure: 'Ask counsel whether anyone must be notified, for the places actually affected. Do not promise a deadline that applies everywhere, and do not call it harmless without evidence.' },

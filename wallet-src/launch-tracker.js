@@ -285,7 +285,7 @@ export function engineeringBrief(plan, records, { date = new Date() } = {}) {
   const name = ({ gate, step }, here) => `${shortStep(step)}${here && gate.id === here.id ? '' : ` (${gate.title})`}`;
   const stamp = date.toISOString().slice(0, 16).replace('T', ' ');
   const lines = [
-    '# FYNX Wallet: what engineering can start now',
+    '# FYNX Finance World Wallet: what engineering can start now',
     '',
     `Made ${stamp} UTC from the Launch readiness checklist and the results recorded in this browser. Notes are not included.`,
     `Open engineering steps: ${ready.length + waiting.length} (${ready.length} can start now, ${waiting.length} waiting on another step).`,

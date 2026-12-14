@@ -25,7 +25,7 @@ Exact-email waitlist search, full-list pagination, consent/retention inspection,
 
 ## Required acceptance on the owner’s device
 
-1. Open `https://ea-la.github.io/FYNX-Wallet/owner.html` and sign in with the existing owner’s Google account. A different account must be denied.
+1. Open `https://www.fynxfinanceworld.com/wallet/owner.html` and sign in with the existing owner’s Google account. A different account must be denied.
 2. If email/password access is wanted, use **Set or reset an email password** for that same account, complete the Firebase email link, and test login. No password is set by this implementation.
 3. Add a device passkey after a fresh sign-in. Sign out; sign in with that passkey. Keep the Google account accessible and test removing/re-enrolling a spare passkey.
 4. Use a new, unfunded test wallet or Ledger test account through a compatible Ethereum browser extension. Select Sepolia. Verify the full ownership message and domain, then approve on the wallet/device.

@@ -101,7 +101,7 @@ test('dates further than the horizon are counted, not listed', () => {
 
 test('the calendar file is valid RFC 5545: CRLF, all-day events, stable UIDs, folded lines, overdue on today', () => {
   const d = collectDates({ privacy, requests, evidence, openRequests, access, today: TODAY });
-  const ics = datesIcs(d, { today: TODAY, now: NOW, link: 'https://ea-la.github.io/FYNX-Wallet/owner.html' });
+  const ics = datesIcs(d, { today: TODAY, now: NOW, link: 'https://www.fynxfinanceworld.com/wallet/owner.html' });
   assert.ok(!/[^\r]\n/.test(ics), 'every line ends with CRLF');
   for (const line of ics.split('\r\n')) assert.ok(new TextEncoder().encode(line).length <= 75, line);
   const unfolded = ics.replace(/\r\n /g, '');
@@ -114,7 +114,7 @@ test('the calendar file is valid RFC 5545: CRLF, all-day events, stable UIDs, fo
   // Overdue: placed on today and titled as overdue.
   assert.match(unfolded, /DTSTART;VALUE=DATE:20261111\r\nDTEND;VALUE=DATE:20261112\r\nSUMMARY:Overdue: FYNX · Answer the privacy request \(asked to be removed\)/);
   assert.match(unfolded, /Was due 2026-10-31/);
-  assert.match(unfolded, /URL:https:\/\/ea-la\.github\.io\/FYNX-Wallet\/owner\.html/);
+  assert.match(unfolded, /URL:https:\/\/www\.fynxfinanceworld\.com\/wallet\/owner\.html/);
   assert.match(unfolded, /DTSTAMP:20261111T080000Z/);
   // Same input, same UIDs: re-importing updates the same events.
   const again = datesIcs(d, { today: TODAY, now: NOW + 3600000 }).replace(/\r\n /g, '');

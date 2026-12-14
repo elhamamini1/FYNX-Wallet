@@ -21,7 +21,7 @@ function load(hash) {
 test('networks page has the lookup and unit tools with deep links', () => {
   for (const hash of ['#networks', '#networks/lookup', '#networks/units']) {
     const { app, context } = load(hash);
-    assert.equal(context.document.title, 'Networks · FYNX Wallet', hash);
+    assert.equal(context.document.title, 'Networks · FYNX Finance World Wallet', hash);
     assert.match(app.innerHTML, /id="net-lookup"/);
     assert.match(app.innerHTML, /id="lookup-input"/);
     assert.match(app.innerHTML, /id="net-units"/);

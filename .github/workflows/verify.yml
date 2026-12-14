@@ -1,4 +1,4 @@
-name: Verify and publish FYNX Wallet
+name: Verify and publish FYNX Finance World Wallet
 on:
   push:
     branches: [main]

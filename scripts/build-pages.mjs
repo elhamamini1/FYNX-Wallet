@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 
 export const publicFiles = Object.freeze([
   'index.html', 'owner.html', 'wallet-privacy.html',
-  'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png',
+  'wallet-route.js', 'favicon.svg', 'favicon-32.png', 'apple-touch-icon.png',
   'public-site/app.js', 'public-site/firebase-config.js', 'public-site/styles.css',
   'wallet-assets/app.js', 'wallet-assets/app.js.LEGAL.txt', 'wallet-assets/styles.css',
 ]);
@@ -42,7 +42,7 @@ export async function buildPages(root = process.cwd(), revision) {
     const target = resolve(output, name); await mkdir(dirname(target), { recursive: true }); await writeFile(target, bytes);
   }
   await writeFile(resolve(output, '.nojekyll'), '');
-  await writeFile(resolve(output, 'release-manifest.json'), JSON.stringify({ repository: 'EA-LA/FYNX-Wallet', revision, files: hashes }, null, 2) + '\n');
+  await writeFile(resolve(output, 'release-manifest.json'), JSON.stringify({ repository: 'elhamamini1/FYNX-Wallet', revision, files: hashes }, null, 2) + '\n');
   return { output, files: [...files.keys()], revision };
 }
 

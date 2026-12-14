@@ -74,7 +74,7 @@ test('privacy replies list the stored fields and stay honest about backups', () 
   for (const part of ['ann@gmail.com', '2026-11-02 08:15 UTC', 'waiting', 'recorded (notice version prelaunch-v2)', 'fynx-wallet-public', '2027-11-02', CONTACT]) assert.ok(access.includes(part), part);
   assert.match(accessReply({ ...r, consent: false, source: null, noticeVersion: null }), /privacy notice: not recorded\n- Where you signed up: not recorded/);
   const done = deletionReply(r, { removedAt: now });
-  assert.match(done, /deleted ann@gmail\.com from the FYNX Wallet waitlist on 2026-11-07/);
+  assert.match(done, /deleted ann@gmail\.com from the FYNX Finance World Wallet waitlist on 2026-11-07/);
   assert.match(done, /backups/); assert.ok(!/permanently|all copies|every copy/i.test(done), 'never claims backups are wiped');
 });
 

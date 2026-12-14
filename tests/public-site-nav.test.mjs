@@ -29,7 +29,7 @@ function loadSite(hash) {
 }
 
 test('each public section gets its own browser tab title', () => {
-  for (const [hash, title] of [['', 'FYNX Wallet — Your crypto. Simply yours.'], ['#features', 'Features · FYNX Wallet'], ['#faq', 'Questions · FYNX Wallet'], ['#privacy', 'Waitlist privacy · FYNX Wallet'], ['#waitlist', 'Join the waitlist · FYNX Wallet']]) {
+  for (const [hash, title] of [['', 'FYNX Finance World Wallet — Your crypto. Simply yours.'], ['#features', 'Features · FYNX Finance World Wallet'], ['#faq', 'Questions · FYNX Finance World Wallet'], ['#privacy', 'Waitlist privacy · FYNX Finance World Wallet'], ['#waitlist', 'Join the waitlist · FYNX Finance World Wallet']]) {
     assert.equal(loadSite(hash).context.document.title, title);
   }
 });
@@ -37,7 +37,7 @@ test('each public section gets its own browser tab title', () => {
 test('closed wallet routes still fall back to the early-access page', () => {
   for (const hash of ['#login', '#assets', '#asset/eth', '#transaction/0x1', '#send']) {
     const site = loadSite(hash);
-    assert.equal(site.context.document.title, 'Log in · FYNX Wallet');
+    assert.equal(site.context.document.title, 'Log in · FYNX Finance World Wallet');
     assert.match(site.app.innerHTML, /You’re a little early/);
   }
 });
@@ -45,7 +45,7 @@ test('closed wallet routes still fall back to the early-access page', () => {
 test('unknown links show a friendly page-not-found view with links to every section', () => {
   for (const hash of ['#bogus', '#__proto__', '#toString', '#features/nope', '#faq/1']) {
     const site = loadSite(hash);
-    assert.equal(site.context.document.title, 'Page not found · FYNX Wallet', hash);
+    assert.equal(site.context.document.title, 'Page not found · FYNX Finance World Wallet', hash);
     assert.match(site.app.innerHTML, /This page doesn’t exist/);
     assert.doesNotMatch(site.app.innerHTML, /You’re a little early/);
     for (const h of ['#features', '#networks', '#security', '#faq', '#waitlist', '#privacy', '#home']) assert.ok(site.app.innerHTML.includes(`href="${h}"`), h);
@@ -55,7 +55,7 @@ test('unknown links show a friendly page-not-found view with links to every sect
 test('feature deep links open the Features page for that part of the tour', () => {
   for (const part of ['portfolio', 'buy', 'send', 'swap', 'keys', 'review']) {
     const site = loadSite(`#features/${part}`);
-    assert.equal(site.context.document.title, 'Features · FYNX Wallet');
+    assert.equal(site.context.document.title, 'Features · FYNX Finance World Wallet');
     assert.match(site.app.innerHTML, new RegExp(`id="ft-${part}"`));
     assert.deepEqual(site.nav.filter(a => a.attrs['aria-current'] === 'page').map(a => a.attrs.href), ['#features']);
   }
@@ -81,7 +81,7 @@ test('navigating moves keyboard and screen-reader focus to the new page heading'
   site.listeners.hashchange();
   assert.equal(site.heading.attrs.tabindex, '-1');
   assert.equal(site.heading.focused?.preventScroll, true);
-  assert.equal(site.context.document.title, 'Security · FYNX Wallet');
+  assert.equal(site.context.document.title, 'Security · FYNX Finance World Wallet');
 });
 
 test('header action buttons keep readable text colours', async () => {

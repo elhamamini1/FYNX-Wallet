@@ -9,7 +9,7 @@ import { dayNumber } from './privacy-requests.js';
 // Same as CHASE_DAYS in outside-requests.js (that module imports this one, so it is not imported back).
 const ASK_AGAIN_DAYS = 14;
 
-const REPO = 'https://github.com/EA-LA/FYNX-Wallet/blob/main';
+const REPO = 'https://github.com/elhamamini1/FYNX-Wallet/blob/main';
 const doc = (title, path) => ({ title, url: path.startsWith('http') ? path : `${REPO}/${path}` });
 
 // `who` names the owner decision that records the party (if there is one) and its name/status fields.
@@ -46,7 +46,7 @@ export const PARTIES = [
       doc('Legal and operating review brief', 'docs/LEGAL-OPERATING-REVIEW.md'),
       doc('Launch readiness overview', 'docs/LAUNCH-READINESS.md'),
       doc('Operating procedure', 'docs/OPERATIONS.md'),
-      doc('Public privacy notice', 'https://ea-la.github.io/FYNX-Wallet/#privacy'),
+      doc('Public privacy notice', 'https://www.fynxfinanceworld.com/wallet/#privacy'),
     ],
   },
   {
@@ -220,7 +220,7 @@ export function outsideBrief(plan, records = {}, partyId, answers = {}, { date =
   const { party, rows, contact } = s;
   const stamp = date.toISOString().slice(0, 16).replace('T', ' ');
   const L = [
-    `# FYNX Wallet: hand-off for the ${party.short}`,
+    `# FYNX Finance World Wallet: hand-off for the ${party.short}`,
     '',
     `Made ${stamp} UTC from the Launch readiness checklist, the results recorded in this browser and your decision answers. Notes are not included. These are questions and requests, not legal, security or provider advice.`,
     '',

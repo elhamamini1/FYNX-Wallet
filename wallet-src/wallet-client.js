@@ -43,7 +43,7 @@ export class WalletConnection {
   }
   async signChallenge(challenge) {
     const epoch = await this.assertCurrent();
-    if (challenge.address !== this.address || challenge.chainId !== this.network.id || challenge.expiresAt <= Date.now() || !challenge.message.startsWith(`ea-la.github.io wants you to sign in with your Ethereum account:\n${this.address}\n`) || !challenge.message.includes('\nURI: https://ea-la.github.io/FYNX-Wallet/owner.html\n')) throw new Error('The signing request is invalid.');
+    if (challenge.address !== this.address || challenge.chainId !== this.network.id || challenge.expiresAt <= Date.now() || !challenge.message.startsWith(`www.fynxfinanceworld.com wants you to sign in with your Ethereum account:\n${this.address}\n`) || !challenge.message.includes('\nURI: https://www.fynxfinanceworld.com/wallet/owner.html\n')) throw new Error('The signing request is invalid.');
     const signature = await this.provider.request({ method: 'personal_sign', params: [hexlify(toUtf8Bytes(challenge.message)), this.address] });
     await this.assertCurrent();
     if (epoch !== this.epoch) throw new Error('Wallet changed while signing. Nothing was linked.');

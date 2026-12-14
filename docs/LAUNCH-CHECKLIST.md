@@ -1,6 +1,6 @@
-# FYNX Wallet launch checklist
+# FYNX Finance World Wallet launch checklist
 
-Updated 2026-11-11. Operator name supplied: **FYNX finance world inc.**; registration and permissions remain unverified.
+Updated 2026-12-14. Operator name supplied: **FYNX finance world inc.**; registration and permissions remain unverified.
 
 FYNX is its own product. Owner crypto tools support Ethereum Sepolia and Base Sepolia test transactions, plus read-only Base mainnet. Public access stays on the waitlist. No MoonPay integration is planned.
 
@@ -27,7 +27,7 @@ This is an evidence-based work list, not a certification or legal opinion. “Im
 
 ## One FYNX website and a live waitlist
 
-**Current:** GitHub hosts the public site and owner dashboard. Firebase stores confirmed registrations with consent and retention metadata.
+**Current:** The public waitlist and owner dashboard use www.fynxfinanceworld.com/wallet/ on GitHub Pages. Firebase stores confirmed registrations with consent and retention metadata.
 
 **To finish:** Maintain the waitlist until the public-launch gates are approved.
 
@@ -42,7 +42,7 @@ This is an evidence-based work list, not a certification or legal opinion. “Im
 
 ## Account login and recovery
 
-**Current:** Google, email/password and passkeys are implemented for the verified owner. Virtual passkey and authorization tests passed.
+**Current:** Google, email/password and passkeys are implemented for the verified owner. Virtual passkey and authorization tests passed. Sign in with Google or email to enroll passkeys on the new domain.
 
 **To finish:** Test Google, email recovery, passkey creation/sign-in/removal, and browser attestation on actual supported devices. Account recovery does not recover wallet funds.
 
@@ -116,7 +116,7 @@ This is an evidence-based work list, not a certification or legal opinion. “Im
 
 **Current:** Live ETH/USDC balances on Ethereum Sepolia, Base Sepolia and read-only Base. Session transaction journal and hash lookup are implemented, and each check reports confirmations and detects replaced (sped-up or cancelled), dropped and reorganised transactions. The separate dashboard remains a simulation.
 
-**To finish:** Add complete indexed transaction history, reliable production RPC/failover and market prices. Bitcoin and Solana are not implemented.
+**To finish:** The repository contains provider adapters. Configure, deploy and verify complete indexed transaction history, production RPC failover and market prices before relying on them. Bitcoin and Solana are not implemented.
 
 **Responsible:** Engineering + infrastructure provider. [Evidence and context](../docs/CRYPTO-TOOLS-VERIFICATION.md).
 
@@ -170,7 +170,7 @@ This is an evidence-based work list, not a certification or legal opinion. “Im
 
 ## Production security and independent audit
 
-**Current:** Owner authorization, App Check, challenge replay protection, dependency checks and an internal review are in place. Current GitHub origin and Firebase project are shared with other applications.
+**Current:** Owner authorization, App Check, challenge replay protection, dependency checks and an internal review are in place. The www.fynxfinanceworld.com origin and Firebase project are shared with other applications.
 
 **To finish:** Choose a dedicated production origin/backend boundary, configure response headers and secrets/IAM, retest App Check on normal browsers, and commission an independent signing/auth review with fixes and retesting.
 
@@ -196,7 +196,7 @@ This is an evidence-based work list, not a certification or legal opinion. “Im
 
 - [x] Engineering: Website updates publish only after tests, generated-file checks and dependency audits pass. _(done 2026-11-05)_
 - [x] Engineering: Each release publishes a revision and file-hash manifest. _(done 2026-11-05)_
-- [ ] You: Open the GitHub Actions page and confirm the latest “Verify and publish FYNX Wallet” run is green. _(about 2 min)_
+- [ ] You: Open the GitHub Actions page and confirm the latest “Verify and publish FYNX Finance World Wallet” run is green. _(about 2 min)_
 
 ## Monitoring, backups and incident recovery
 

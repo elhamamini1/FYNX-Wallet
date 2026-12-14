@@ -101,7 +101,7 @@ test('finished runs move to a five-run history; stored data is cleaned', () => {
 test('the record is a readable markdown table with only what the owner typed', () => {
   const run = finishRun({ current: fullRun({ gaps: { contain: 'Write down how to deploy the deny-all handler' } }), history: [] }, T0 + 25 * 60000).history[0];
   const text = drillRecord(plan, run, T0 + 25 * 60000);
-  assert.match(text, /^# FYNX Wallet incident practice run/);
+  assert.match(text, /^# FYNX Finance World Wallet incident practice run/);
   assert.match(text, /Scenario: Strange sign-in to the owner account/);
   assert.match(text, /2026-11-06 18:00 UTC · finished 2026-11-06 18:25 UTC · 25 min/);
   assert.match(text, /People: Elham, co-founder/);

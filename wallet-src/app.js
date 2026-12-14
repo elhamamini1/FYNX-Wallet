@@ -161,7 +161,7 @@ async function loadDashboard() {
     if (expected !== generation || !session || !auth.currentUser) return;
     if (typeof result.html !== 'string' || !result.html.startsWith('<!doctype html>')) throw new Error('Dashboard unavailable. Please try again.');
     const frame = document.createElement('iframe');
-    frame.title = 'FYNX Wallet interactive dashboard'; frame.className = 'dashboard-frame';
+    frame.title = 'FYNX Finance World Wallet interactive dashboard'; frame.className = 'dashboard-frame';
     // Opaque origin: the preview cannot read the owner DOM, Firebase tokens, storage, or wallet provider.
     frame.setAttribute('sandbox', 'allow-scripts allow-downloads allow-popups allow-popups-to-escape-sandbox');
     frame.referrerPolicy = 'no-referrer'; frame.srcdoc = result.html;
@@ -1449,7 +1449,8 @@ $('#rc-download').addEventListener('click', () => {
 });
 async function ready() {
   if (window.top !== window.self) throw new Error('Open the FYNX workspace directly in its own browser tab.');
-  const app = initializeApp(firebaseConfig);
+  // Keep wallet authentication separate from the main site's default Firebase session.
+  const app = initializeApp(firebaseConfig, 'fynx-wallet-owner');
   initializeAppCheck(app, { provider: new ReCaptchaEnterpriseProvider(recaptchaEnterpriseSiteKey), isTokenAutoRefreshEnabled: true });
   auth = getAuth(app);
   await setPersistence(auth, inMemoryPersistence);
@@ -1490,7 +1491,7 @@ $('#google-login').addEventListener('click', event => run(event.currentTarget, a
 $('#email-login').addEventListener('submit', event => { event.preventDefault(); run($('#email-submit'), async () => { try { await signInWithEmailAndPassword(auth, $('#email').value.trim(), $('#password').value); } finally { $('#password').value = ''; } }, '#auth-status'); });
 $('#reset-password').addEventListener('click', event => run(event.currentTarget, async () => {
   if (!$('#email').reportValidity() || !$('#email').value.trim()) return;
-  await sendPasswordResetEmail(auth, $('#email').value.trim(), { url: 'https://ea-la.github.io/FYNX-Wallet/owner.html', handleCodeInApp: false });
+  await sendPasswordResetEmail(auth, $('#email').value.trim(), { url: 'https://www.fynxfinanceworld.com/wallet/owner.html', handleCodeInApp: false });
   setText('#auth-status', 'If this account supports email recovery, Firebase will send a password setup or reset link.');
 }, '#auth-status'));
 $('#passkey-login').addEventListener('click', event => run(event.currentTarget, async () => {
@@ -4762,8 +4763,8 @@ const RB_PLACES = {
   support: ['Open the support playbook', () => goTo('launch', '#support-playbook')],
   reconcile: ['Open Portfolio & history', () => { selectTab('wallet'); scrollToCard('#portfolio-card'); }],
 };
-const RB_RELEASE = 'https://github.com/EA-LA/FYNX-Wallet/blob/main/docs/RELEASE-PROCESS.md#backend-changes-and-rollback';
-const RB_PLAN = 'https://github.com/EA-LA/FYNX-Wallet/blob/main/docs/PILOT-ROLLBACK.md#roll-back-step-by-step';
+const RB_RELEASE = 'https://github.com/elhamamini1/FYNX-Wallet/blob/main/docs/RELEASE-PROCESS.md#backend-changes-and-rollback';
+const RB_PLAN = 'https://github.com/elhamamini1/FYNX-Wallet/blob/main/docs/PILOT-ROLLBACK.md#roll-back-step-by-step';
 function saveRollbackLog() {
   try { if (rollbackLog.current || rollbackLog.past.length) localStorage.setItem(ROLLBACK_KEY, JSON.stringify(rollbackLog)); else localStorage.removeItem(ROLLBACK_KEY); } catch { /* storage blocked: the record still works on this page */ }
 }
@@ -4993,7 +4994,7 @@ function renderLaunch({ keepOpen = '', focusStep = '' } = {}) {
     if (item.id === 'pilot') { const go = el('button', 'text-button pg-link', 'Open the pilot go / no-go check'); go.type = 'button'; go.addEventListener('click', () => goTo('launch', '#pilot-gate')); details.append(go); }
     const steps = el('ol', 'launch-steps'); for (const step of item.steps || []) steps.append(stepRow(item, step));
     details.append(el('h3', 'launch-steps-h', 'Steps'), steps);
-    const link = el('a', '', 'Evidence and context ↗'); link.href = `https://github.com/EA-LA/FYNX-Wallet/blob/main/${item.evidence}`; link.target = '_blank'; link.rel = 'noopener noreferrer';
+    const link = el('a', '', 'Evidence and context ↗'); link.href = `https://github.com/elhamamini1/FYNX-Wallet/blob/main/${item.evidence}`; link.target = '_blank'; link.rel = 'noopener noreferrer';
     details.append(link); list.append(details);
   }
   if (!list.children.length) list.append(el('p', 'muted', 'No gates in this view.'));

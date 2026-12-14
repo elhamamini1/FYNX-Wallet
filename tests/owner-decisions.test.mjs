@@ -98,7 +98,7 @@ test('decision record lists every decision with escaped answers', () => {
   const answers = { 'pilot/limits': { people: '50', states: 'Texas | Florida', perTx: '100', perMonth: '500' } };
   const records = { 'pilot/limits': { result: 'pass', note: 'n', at: Date.UTC(2026, 10, 6) } };
   const md = decisionRecord(plan, records, answers, { date: new Date(Date.UTC(2026, 10, 6)) });
-  assert.match(md, /^# FYNX Wallet owner decisions/);
+  assert.match(md, /^# FYNX Finance World Wallet owner decisions/);
   assert.match(md, /Decided: 1 of 12\./);
   assert.match(md, /\| Pilot size and limits \| .*Texas \\\| Florida.* \| Decided 2026-11-06 \|/);
   assert.match(md, /\| How customers get a wallet \| — \| Open \|/);
@@ -108,7 +108,7 @@ test('decision record lists every decision with escaped answers', () => {
 
 test('lawyer sheet asks questions, fills in known answers and never claims approvals', () => {
   const blank = counselSheet(plan, {}, { date: new Date(Date.UTC(2026, 10, 6)) });
-  assert.match(blank, /^# Questions for our lawyer: FYNX Wallet/);
+  assert.match(blank, /^# Questions for our lawyer: FYNX Finance World Wallet/);
   assert.match(blank, /not legal advice/);
   assert.match(blank, /incorporated in to be confirmed/);
   assert.match(blank, /Pilot: size and states to be decided\./);
@@ -116,7 +116,7 @@ test('lawyer sheet asks questions, fills in known answers and never claims appro
   const numbered = blank.split('\n').filter(l => /^\d+\. /.test(l));
   assert.equal(numbered.length, 14);
   assert.deepEqual(numbered.map(l => Number(l.split('.')[0])), numbered.map((_, i) => i + 1));
-  for (const doc of ['docs/LEGAL-OPERATING-REVIEW.md', 'docs/LAUNCH-READINESS.md', 'docs/OPERATIONS.md', 'FYNX-Wallet-threat-model.md']) assert.ok(blank.includes(`https://github.com/EA-LA/FYNX-Wallet/blob/main/${doc}`), doc);
+  for (const doc of ['docs/LEGAL-OPERATING-REVIEW.md', 'docs/LAUNCH-READINESS.md', 'docs/OPERATIONS.md', 'FYNX-Wallet-threat-model.md']) assert.ok(blank.includes(`https://github.com/elhamamini1/FYNX-Wallet/blob/main/${doc}`), doc);
   assert.doesNotMatch(blank, /\b(licensed|registered|approved) (by|with) (FinCEN|the state)\b/i);
   const filled = counselSheet(plan, {
     'legal/entity': { state: 'Delaware', number: '1234567', checked: 'yes' },

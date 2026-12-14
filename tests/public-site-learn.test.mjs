@@ -22,7 +22,7 @@ function loadSite(hash) {
 test('glossary page lists every term, grouped by topic, with search and topic filters', () => {
   const { app, context } = loadSite('#learn');
   const { glossary, learnTopics } = context;
-  assert.equal(context.document.title, 'Learn crypto · FYNX Wallet');
+  assert.equal(context.document.title, 'Learn crypto · FYNX Finance World Wallet');
   assert.ok(glossary.length >= 30, `expected a substantial glossary, got ${glossary.length}`);
   assert.equal((app.innerHTML.match(/<article class="card term"/g) || []).length, glossary.length);
   assert.match(app.innerHTML, /id="learn-search"/);
@@ -44,25 +44,25 @@ test('glossary entries are unique, use known topics and only link to real terms 
     for (const r of related) assert.ok(slugs.includes(r) && r !== slug, `${term}: related ${r}`);
     if (link) {
       const site = loadSite(`#${link[0]}`);
-      assert.notEqual(site.context.document.title, 'Page not found · FYNX Wallet', `${term}: link #${link[0]}`);
+      assert.notEqual(site.context.document.title, 'Page not found · FYNX Finance World Wallet', `${term}: link #${link[0]}`);
     }
   }
 });
 
 test('glossary terms and FAQ answers have shareable deep links; unknown ones show page not found', () => {
   const term = loadSite('#learn/token-approval');
-  assert.equal(term.context.document.title, 'Learn crypto · FYNX Wallet');
+  assert.equal(term.context.document.title, 'Learn crypto · FYNX Finance World Wallet');
   assert.match(term.app.innerHTML, /id="term-token-approval"/);
   const slugs = loadSite('#faq').context.faqSlugs();
   assert.equal(new Set(slugs).size, slugs.length, 'unique FAQ slugs');
   for (const slug of slugs) {
     const site = loadSite(`#faq/${slug}`);
-    assert.equal(site.context.document.title, 'Questions · FYNX Wallet', slug);
+    assert.equal(site.context.document.title, 'Questions · FYNX Finance World Wallet', slug);
     assert.ok(site.app.innerHTML.includes(`id="faq-${slug}"`), slug);
   }
   assert.ok(slugs.includes('how-do-i-leave-the-waitlist-or-delete-my-email'));
   for (const hash of ['#learn/nope', '#faq/nope', '#learn/', '#learn/Token-Approval']) {
-    assert.equal(loadSite(hash).context.document.title, 'Page not found · FYNX Wallet', hash);
+    assert.equal(loadSite(hash).context.document.title, 'Page not found · FYNX Finance World Wallet', hash);
   }
 });
 
@@ -81,7 +81,7 @@ test('homepage has search and social sharing metadata', () => {
     assert.match(page, /<meta name="description" content="[^"]{80,160}">/);
     for (const tag of ['og:title', 'og:description', 'og:url', 'og:type']) assert.match(page, new RegExp(`<meta property="${tag}" content="[^"]+">`), tag);
     assert.match(page, /<meta name="twitter:card" content="summary">/);
-    assert.match(page, /<link rel="canonical" href="https:\/\/ea-la\.github\.io\/FYNX-Wallet\/">/);
+    assert.match(page, /<link rel="canonical" href="https:\/\/www\.fynxfinanceworld\.com\/wallet\/">/);
   }
 });
 
@@ -100,7 +100,7 @@ test('learn page starts with six beginner lessons, each with a self-check questi
     assert.match(id, /^[a-z]+$/);
     assert.ok(min > 0 && paras.length >= 2 && points.length >= 2, title);
     for (const t of terms) assert.ok(slugs.has(t), `${title}: glossary ${t}`);
-    assert.notEqual(loadSite(`#${tool[0]}`).context.document.title, 'Page not found · FYNX Wallet', `${title}: tool #${tool[0]}`);
+    assert.notEqual(loadSite(`#${tool[0]}`).context.document.title, 'Page not found · FYNX Finance World Wallet', `${title}: tool #${tool[0]}`);
     const [q, opts, right, why] = quiz;
     assert.ok(q.endsWith('?') && opts.length === 3 && Number.isInteger(right) && right >= 0 && right < opts.length && why.length > 40, title);
     assert.equal((app.innerHTML.match(new RegExp(`name="quiz-${id}"`, 'g')) || []).length, 3);
@@ -111,10 +111,10 @@ test('learn page starts with six beginner lessons, each with a self-check questi
 
 test('lessons and learn sections have shareable links; unknown lessons show page not found', () => {
   for (const hash of ['#learn/lessons', '#learn/glossary', '#learn/keys', '#learn/lesson-fees', '#learn/lesson-holds']) {
-    assert.equal(loadSite(hash).context.document.title, 'Learn crypto · FYNX Wallet', hash);
+    assert.equal(loadSite(hash).context.document.title, 'Learn crypto · FYNX Finance World Wallet', hash);
   }
   for (const hash of ['#learn/lesson-nope', '#learn/lesson-', '#learn/lesson-Fees']) {
-    assert.equal(loadSite(hash).context.document.title, 'Page not found · FYNX Wallet', hash);
+    assert.equal(loadSite(hash).context.document.title, 'Page not found · FYNX Finance World Wallet', hash);
   }
   const { context } = loadSite('#learn');
   const terms = new Set(context.glossary.map(g => g[0]));

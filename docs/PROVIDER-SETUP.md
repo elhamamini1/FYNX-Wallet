@@ -27,7 +27,7 @@ The prepared adapter uses **Transak staging**, not MoonPay. FYNX remains the pro
    ```sh
    firebase deploy --only functions:fynx-wallet-workspace:fynxWalletWorkspace --project fynx-c7a28 --config firebase-wallet/firebase.json
    ```
-5. Sign into [the owner workspace](https://ea-la.github.io/FYNX-Wallet/owner.html), open **Crypto tools**, select Ethereum Sepolia, connect and verify your wallet, then **Check integration status**. Create a sandbox BUY or SELL checkout and open its single-use URL within five minutes.
+5. Sign into [the owner workspace](https://www.fynxfinanceworld.com/wallet/owner.html), open **Crypto tools**, select Ethereum Sepolia, connect and verify your wallet, then **Check integration status**. Create a sandbox BUY or SELL checkout and open its single-use URL within five minutes.
 6. Use [Transak's sandbox instructions](https://docs.transak.com/guides/sandbox-credentials). Staging native ETH purchases do **not** deliver ETH; a completed sandbox order is not proof of asset delivery. The provider describes test-token delivery separately. Follow its off-ramp test instructions; never send mainnet funds to staging.
 7. Enter the provider order ID in the same session and verify it from the server. FYNX validates the private partner reference, wallet, direction, network and currencies. A redirect or browser message never credits a balance or marks a payment complete. Verify failed/refunded/cancelled flows too. If an actual provider response omits a required binding field, keep the order unverified and reconcile the integration with its current API schema.
 

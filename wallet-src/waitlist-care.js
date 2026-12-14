@@ -160,9 +160,9 @@ const dayOnly = value => { const t = timeOf(value); return t === null ? 'not rec
 // Draft reply to "what do you hold about me?" built from the loaded record. Review before sending.
 export function accessReply(record) {
   return [
-    'Subject: Your FYNX Wallet waitlist information', '',
+    'Subject: Your FYNX Finance World Wallet waitlist information', '',
     'Hello,', '',
-    'You asked what information FYNX holds about you. The FYNX Wallet waitlist has this record for your email address:', '',
+    'You asked what information FYNX holds about you. The FYNX Finance World Wallet waitlist has this record for your email address:', '',
     `- Email address: ${record.email}`,
     `- Joined the waitlist: ${fullDate(record.createdAt)}`,
     `- Waitlist status: ${record.status || 'not recorded'}`,
@@ -177,9 +177,9 @@ export function accessReply(record) {
 // Draft confirmation after a deletion request has been carried out. Honest about backups.
 export function deletionReply(record, { removedAt = Date.now() } = {}) {
   return [
-    'Subject: Your FYNX Wallet waitlist record has been deleted', '',
+    'Subject: Your FYNX Finance World Wallet waitlist record has been deleted', '',
     'Hello,', '',
-    `As you asked, we deleted ${record.email} from the FYNX Wallet waitlist on ${new Date(removedAt).toISOString().slice(0, 10)}. We will not contact you about the waitlist again.`, '',
+    `As you asked, we deleted ${record.email} from the FYNX Finance World Wallet waitlist on ${new Date(removedAt).toISOString().slice(0, 10)}. We will not contact you about the waitlist again.`, '',
     'A copy may remain for a limited time in our hosting provider’s restricted backups; it is deleted automatically when those backups expire.', '',
     'If you join again later, a new record will be created.', '',
     'FYNX finance world inc.', CONTACT,

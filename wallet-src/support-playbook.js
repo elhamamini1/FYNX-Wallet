@@ -7,7 +7,7 @@ import { LangEn } from 'ethers';
 import { CONTACT } from './waitlist-care.js';
 
 export const MAX_MESSAGE = 5000;
-const REPO = 'https://github.com/EA-LA/FYNX-Wallet/blob/main';
+const REPO = 'https://github.com/elhamamini1/FYNX-Wallet/blob/main';
 export const LINKS = Object.freeze({
   incident: `${REPO}/docs/OPERATIONS.md#incident-response`,
   rollback: `${REPO}/docs/PILOT-ROLLBACK.md#when-to-roll-back`,

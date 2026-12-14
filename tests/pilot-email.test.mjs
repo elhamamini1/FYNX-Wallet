@@ -14,13 +14,13 @@ const answers = {
 const donePlan = JSON.parse(JSON.stringify(plan));
 for (const g of donePlan.items) for (const s of g.steps) if (g.id === 'legal' && s.id === 'terms') s.done = true;
 const doneRecords = { 'pilot/approve': { result: 'pass', at: Date.parse('2026-11-20T10:00:00Z') } };
-const settings = { termsUrl: 'https://ea-la.github.io/FYNX-Wallet/terms.html', signoff: 'Elham, FYNX' };
+const settings = { termsUrl: 'https://www.fynxfinanceworld.com/wallet/terms.html', signoff: 'Elham, FYNX' };
 
 test('nothing undecided: every fact is quoted from the decisions, no gap, the reply-by date follows the tracker', () => {
   const d = draftEmail('invite', { answers, plan: donePlan, records: doneRecords, settings, sentOn: '2026-12-01' });
   assert.equal(d.ready, true);
   assert.deepEqual(d.gaps, []); assert.deepEqual(d.blockers, []);
-  assert.equal(d.subject, 'Your invitation to the FYNX Wallet pilot');
+  assert.equal(d.subject, 'Your invitation to the FYNX Finance World Wallet pilot');
   assert.equal(d.replyBy, '2026-12-08');
   assert.match(d.body, /small first group of 50 people in Texas and Florida/);
   assert.match(d.body, /open to residents of Texas or Florida only/);
@@ -28,7 +28,7 @@ test('nothing undecided: every fact is quoted from the decisions, no gap, the re
   assert.match(d.body, /reply to this email by Tuesday, December 8, 2026/i);
   assert.match(d.body, /within 24 hours \(business hours, Monday to Friday\)/);
   assert.match(d.body, /MetaMask or a Ledger/);
-  assert.match(d.body, /https:\/\/ea-la\.github\.io\/FYNX-Wallet\/terms\.html/);
+  assert.match(d.body, /https:\/\/www\.fynxfinanceworld\.com\/wallet\/terms\.html/);
   assert.match(d.body, /Elham, FYNX\nFYNX finance world inc\./);
   assert.ok(d.body.includes(CONTACT));
   assert.ok(!/\[/.test(d.body), 'no bracketed gap left');

@@ -190,7 +190,7 @@ export function outreachAttention(log, { size = 0, today }) {
 // Counts only, no addresses or hints: safe to paste into a message or the decision notes.
 export function outreachReport(log, { size = 0, today }) {
   const s = outreachSummary(log, { size, today });
-  const lines = [`FYNX Wallet pilot invitations (${today})`];
+  const lines = [`FYNX Finance World Wallet pilot invitations (${today})`];
   lines.push(`Places: ${s.size || 'not decided'} · Accepted: ${s.accepted} · Waiting for an answer: ${s.waiting} · Declined: ${s.declined} · No reply: ${s.noreply}`);
   lines.push(`Invitations sent: ${s.invited}${s.acceptRate === null ? '' : ` · ${s.acceptRate}% of answered invitations accepted`}`);
   if (s.reminders) lines.push(`Reminders due: ${s.reminders}`);

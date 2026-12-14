@@ -15,7 +15,7 @@ The existing Firebase connection is used. No private credential files belong in 
 - Dedicated runtime service account `fynx-wallet-runtime@fynx-c7a28.iam.gserviceaccount.com`.
 - Project roles: `roles/datastore.user` and `roles/firebaseauth.viewer`.
 - `roles/iam.serviceAccountTokenCreator` on that service account **for itself**, allowing Firebase custom tokens after verified WebAuthn authentication. No service-account private key was created.
-- Google/Email providers already existed and were preserved. Added `ea-la.github.io` to Firebase Authentication authorized domains while preserving every prior domain and sign-in setting.
+- Google/Email providers already existed and were preserved. The existing Firebase Authentication authorized domains already include `www.fynxfinanceworld.com`.
 - Firebase App Check requires the Wallet app ID and the existing domain-restricted reCAPTCHA Enterprise setup.
 - Server owner authorization rechecks Firebase ID token revocation and verified email. Passkey security changes and waitlist deletion require a login within five minutes.
 - 120 owner operations per 15 minutes; unauthenticated passkey entry points allow 30 requests per hashed request-IP window. Maximum three function instances. These controls reduce abuse but do not constitute a comprehensive DDoS/billing defense.
@@ -29,7 +29,7 @@ The existing Firebase connection is used. No private credential files belong in 
 
 Firestore IAM access is database-wide and the Firebase Auth project is shared. A compromise of this backend or existing project administrators can affect more than this app. The code restricts its own paths and users; that does not replace project isolation. Review a dedicated production project before handling public accounts.
 
-GitHub Pages project paths under `ea-la.github.io` share one web origin. WebAuthn RP/origin checks cannot isolate `/FYNX-Wallet/` from another page on that same origin. The current owner test release uses this origin; evaluate an independently controlled wallet subdomain before public release. A domain change requires App Check/Auth/CSP/RP configuration updates and passkey re-enrollment.
+GitHub Pages project paths under `www.fynxfinanceworld.com` share one web origin. WebAuthn RP/origin checks cannot isolate `/wallet/` from another page on that same origin. The current owner test release uses this origin; evaluate an independently controlled wallet subdomain before public release. A domain change requires App Check/Auth/CSP/RP configuration updates and passkey re-enrollment.
 
 The owner page has a strict script CSP and blocks embedded operation in JavaScript. GitHub Pages does not provide repository-level custom response headers; meta CSP cannot enforce `frame-ancestors`. A production wallet origin should support response headers and monitoring.
 

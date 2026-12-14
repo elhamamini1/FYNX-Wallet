@@ -28,7 +28,7 @@ const row = (r, label) => { const x = Array.from(r.rows).find(([k]) => k === lab
 test('security page shows the signature tool with a deep link, jump chip and glossary term', () => {
   for (const hash of ['#security', '#security/sign']) {
     const { app, context: c } = load(hash);
-    assert.equal(c.document.title, 'Security · FYNX Wallet', hash);
+    assert.equal(c.document.title, 'Security · FYNX Finance World Wallet', hash);
     assert.match(app.innerHTML, /id="sec-sign"/);
     assert.match(app.innerHTML, /<textarea[^>]+id="sign-input"/);
     assert.match(app.innerHTML, /href="#security\/sign"[^>]*>Read a signature</);

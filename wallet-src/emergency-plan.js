@@ -20,7 +20,7 @@ export const LINKS = {
   firestore: ['Firebase: Firestore data (fynxWalletAudit)', `https://console.firebase.google.com/project/${PROJECT}/firestore`],
   iam: ['Google Cloud: who has access (IAM)', `https://console.cloud.google.com/iam-admin/iam?project=${PROJECT}`],
   github: ['GitHub: password and authentication', 'https://github.com/settings/security'],
-  incident: ['FYNX incident procedure', 'https://github.com/EA-LA/FYNX-Wallet/blob/main/docs/OPERATIONS.md#incident-response'],
+  incident: ['FYNX incident procedure', 'https://github.com/elhamamini1/FYNX-Wallet/blob/main/docs/OPERATIONS.md#incident-response'],
   reportPhish: ['Report a phishing site to Google', 'https://safebrowsing.google.com/safebrowsing/report_phish/'],
 };
 

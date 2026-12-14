@@ -108,7 +108,7 @@ export function toCSV(records) {
 
 // Plain-text summary without any email addresses, safe to paste into a message.
 export function summaryText(s, { date = new Date().toISOString().slice(0, 10) } = {}) {
-  const lines = [`FYNX Wallet waitlist summary (${date})`, `Registrations: ${s.total}${s.complete ? '' : ` (figures below use ${s.loaded} loaded)`}`];
+  const lines = [`FYNX Finance World Wallet waitlist summary (${date})`, `Registrations: ${s.total}${s.complete ? '' : ` (figures below use ${s.loaded} loaded)`}`];
   if (s.tests) lines.push(`Test addresses excluded: ${s.tests}`);
   lines.push(`Today: ${s.today} · Last 7 days: ${s.last7} · Last 30 days: ${s.last30}`, `Trend: ${trendText(s.last7, s.prev7)}`);
   lines.push(`Consent recorded: ${s.consented} of ${s.real} (${s.consentPercent}%)`);

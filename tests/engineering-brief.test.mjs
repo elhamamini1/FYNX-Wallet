@@ -26,7 +26,7 @@ const mini = { items: [
 
 test('brief lists engineering steps that can start now by what they free, and the owner tests that failed', () => {
   const md = engineeringBrief(mini, { 'g2/t2': { result: 'fail', note: 'private', at: 1 } }, { date });
-  assert.match(md, /^# FYNX Wallet: what engineering can start now/);
+  assert.match(md, /^# FYNX Finance World Wallet: what engineering can start now/);
   assert.match(md, /Made 2026-11-08 18:00 UTC/);
   assert.match(md, /Open engineering steps: 4 \(2 can start now, 2 waiting on another step\)/);
   const start = md.split('## Start now (2)')[1].split('##')[0];

@@ -107,7 +107,7 @@ test('copied summary has names and answers only, never the inbox address', () =>
   const text = accessSummaryText({ inbox: full('2026-11-01'), transak: { unused: true, at: 1 } }, TODAY);
   assert.match(text, /^FYNX owner access review, 2026-11-10/);
   assert.match(text, /- \[x\] Team inbox: Reviewed 2026-11-01 · next by 2027-01-30 \(2-step on, recovery codes stored, 1 person with access\)/);
-  assert.match(text, /- \[ \] GitHub \(EA-LA\): Not reviewed yet/);
+  assert.match(text, /- \[ \] GitHub \(elhamamini1\): Not reviewed yet/);
   assert.match(text, /- \[i\] Transak partner dashboard: not used yet/);
   assert.match(text, /- \[i\] CoinGecko API: not reviewed \(optional until used\)/);
   assert.doesNotMatch(text, /@/);
@@ -121,7 +121,7 @@ test('the review travels in the test report and comes back the same', () => {
   assert.ok(lines.includes('- cloud · 2-step not sure · codes not checked · people not counted · not reviewed · changed 2026-11-02 08:00:00.000 UTC'));
   assert.ok(lines.includes('- transak · not used yet · changed 2026-11-03 09:00:00.000 UTC'));
   for (const line of lines) assert.equal(looksSecret(line), false, line);
-  const text = ['# FYNX Wallet launch test report', '', ...lines, '## Something else', '- github · 2-step off · codes missing · 1 person · reviewed 2026-11-09 · changed 2026-11-09 10:00:00.000 UTC'].join('\n');
+  const text = ['# FYNX Finance World Wallet launch test report', '', ...lines, '## Something else', '- github · 2-step off · codes missing · 1 person · reviewed 2026-11-09 · changed 2026-11-09 10:00:00.000 UTC'].join('\n');
   const parsed = parseAccessReport(text, TODAY);
   assert.equal(parsed.count, 3); assert.equal(parsed.unknown, 0);
   assert.deepEqual(parsed.review, cleanReview(review, TODAY), 'lines outside the section are ignored');

@@ -67,7 +67,7 @@ test('wallet-creation review is not needed when customers connect their own wall
 test('brief: header, numbered questions under "Ask now", waiting list, documents, no notes', () => {
   const records = { 'legal/counsel': pass, 'legal/entity': pass, 'legal/model': pass };
   const md = outsideBrief(plan, records, 'counsel', { 'legal/counsel': { firm: 'Example *Law*', status: 'call' } }, { date });
-  assert.match(md, /^# FYNX Wallet: hand-off for the lawyer\n/);
+  assert.match(md, /^# FYNX Finance World Wallet: hand-off for the lawyer\n/);
   assert.match(md, /Made 2026-11-08 22:30 UTC/);
   assert.match(md, /- Who: Example \\\*Law\\\* \(first call booked\)/);
   assert.match(md, /Open requests: 3 \(1 can be asked now, 2 waiting on another step first\)/);
@@ -78,7 +78,7 @@ test('brief: header, numbered questions under "Ask now", waiting list, documents
   const later = md.split('## Not yet: finish these first (2)')[1].split('## Documents')[0];
   assert.match(later, /`legal\/terms`\) — waits for: Counsel reviews federal and state licensing.* \[Outside party\]/);
   assert.match(later, /`international\/country-review`\) — waits for: Pick the first country after the U\.S\. \[You\]/);
-  assert.match(md, /## Documents to send\n- Legal and operating review brief: https:\/\/github\.com\/EA-LA\/FYNX-Wallet\/blob\/main\/docs\/LEGAL-OPERATING-REVIEW\.md/);
+  assert.match(md, /## Documents to send\n- Legal and operating review brief: https:\/\/github\.com\/elhamamini1\/FYNX-Wallet\/blob\/main\/docs\/LEGAL-OPERATING-REVIEW\.md/);
   assert.doesNotMatch(md, /my private note/);
   assert.match(md, /Never send passwords, API keys, recovery phrases or private keys/);
 });

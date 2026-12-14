@@ -61,10 +61,10 @@ test('backup items are unique and only link to real glossary terms', () => {
 test('section deep links open Security and Networks; unknown sections are not found', () => {
   for (const [hash, title, id] of [['#security/backup', 'Security', 'sec-backup'], ['#security/scam', 'Security', 'sec-scam'], ['#security/approve', 'Security', 'sec-approve'], ['#networks/check', 'Networks', 'net-check'], ['#networks/plan', 'Networks', 'net-plan']]) {
     const site = loadSite(hash);
-    assert.equal(site.context.document.title, `${title} · FYNX Wallet`, hash);
+    assert.equal(site.context.document.title, `${title} · FYNX Finance World Wallet`, hash);
     assert.ok(site.app.innerHTML.includes(`id="${id}"`), hash);
   }
-  for (const hash of ['#security/nope', '#networks/backup', '#security/']) assert.equal(loadSite(hash).context.document.title, 'Page not found · FYNX Wallet', hash);
+  for (const hash of ['#security/nope', '#networks/backup', '#security/']) assert.equal(loadSite(hash).context.document.title, 'Page not found · FYNX Finance World Wallet', hash);
 });
 
 test('homepage "start here" cards link to pages that exist', () => {
@@ -72,7 +72,7 @@ test('homepage "start here" cards link to pages that exist', () => {
   assert.match(app.innerHTML, /New to crypto\? Start here\./);
   for (const [href] of context.starters) {
     assert.ok(app.innerHTML.includes(`href="#${href}"`), href);
-    assert.notEqual(loadSite(`#${href}`).context.document.title, 'Page not found · FYNX Wallet', href);
+    assert.notEqual(loadSite(`#${href}`).context.document.title, 'Page not found · FYNX Finance World Wallet', href);
   }
 });
 
@@ -81,6 +81,6 @@ test('features, networks and security list glossary words that link to real term
     const { app } = loadSite(page);
     const links = [...app.innerHTML.matchAll(/class="term-strip"[\s\S]*?<\/nav>/g)].join('').match(/#learn\/[a-z0-9-]+/g) || [];
     assert.ok(links.length >= 5, page);
-    for (const l of links) assert.notEqual(loadSite(l).context.document.title, 'Page not found · FYNX Wallet', l);
+    for (const l of links) assert.notEqual(loadSite(l).context.document.title, 'Page not found · FYNX Finance World Wallet', l);
   }
 });

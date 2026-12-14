@@ -35,7 +35,7 @@ const app = { appId: '1:1011050657868:web:2b8f02ebdebf8b3bb05ce9' };
 const valid = { email: 'User@Example.com', consent: true, noticeVersion: 'prelaunch-v2' };
 (async () => {
   assert.equal(options.enforceAppCheck, true);
-  assert.equal(options.cors[0], 'https://ea-la.github.io');
+  assert.equal(options.cors[0], 'https://www.fynxfinanceworld.com');
   for (const invalidApp of [undefined, { appId: 'another-app' }]) {
     await assert.rejects(handler({ data: valid, app: invalidApp }), { code: 'unauthenticated' });
   }

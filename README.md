@@ -1,10 +1,12 @@
-# FYNX Wallet
+# FYNX Finance World Wallet
 
-FYNX finance world inc.’s single GitHub website: a public waitlist and an authenticated owner dashboard.
+The FYNX Finance World website hosts the public waitlist and authenticated owner dashboard under `/wallet/`. Older GitHub Pages bookmarks redirect there.
 
-- **Public website:** https://ea-la.github.io/FYNX-Wallet/
-- **Owner workspace:** https://ea-la.github.io/FYNX-Wallet/owner.html
+- **Public website:** https://www.fynxfinanceworld.com/wallet/
+- **Owner workspace:** https://www.fynxfinanceworld.com/wallet/owner.html
 - **Registrations:** owner workspace → Waitlist (exact email search, consent details and Load more), or Firebase project `fynx-c7a28` → Firestore → `fynxWalletWaitlist`.
+
+On your first visit to this domain, use Google or email and password. Register a new passkey in **Account security**. Passkeys and local checklist notes from a different origin do not automatically move.
 
 Use **Owner access** in the public footer, or bookmark the owner link above. Sign in with the existing verified owner account. The Dashboard tab opens the full interactive interface (Overview, Assets, Buy & sell, Swap, Activity and Settings); its sample balances and transactions are simulated. **Crypto tools** contains the real network connection, balances, receive QR, transfers, swaps and transaction checks. **Sign out & exit** clears the preview and returns to the public homepage.
 
@@ -14,7 +16,7 @@ The intended market is the U.S. first, followed by separately approved internati
 
 ## Current wallet scope
 
-**Ethereum Sepolia and Base Sepolia** support owner testing with ETH and canonical USDC. **Base mainnet is read-only** for balances and swap quotes until the owner turns on real-money sending (Crypto tools → Real-money sending: fresh sign-in, typed confirmation, per-transfer limits up to 0.1 ETH / 250 USDC, audited; swaps stay off). Service keys (Alchemy, CoinGecko) are added once in Secret Manager: see [SERVICES-SETUP.md](docs/SERVICES-SETUP.md). Test transfers include recipient/fee review, simulation and receipt checks; receive QR codes include the network. Base Sepolia ETH/USDC swaps use pinned Uniswap v3 contracts with exact approvals, minimum output and expiry. Limits: 0.01 ETH or 25 USDC. A session journal and hash lookup track submitted transactions; full indexed history is not yet implemented.
+**Ethereum Sepolia and Base Sepolia** support owner testing with ETH and canonical USDC. **Base mainnet is read-only** for balances and swap quotes in the deployed domain migration. The repository also includes provider and real-money settings code outside this deployment. Service keys (Alchemy, CoinGecko) are added once in Secret Manager: see [SERVICES-SETUP.md](docs/SERVICES-SETUP.md). Test transfers include recipient/fee review, simulation and receipt checks; receive QR codes include the network. Base Sepolia ETH/USDC swaps use pinned Uniswap v3 contracts with exact approvals, minimum output and expiry. Limits: 0.01 ETH or 25 USDC. A session journal and hash lookup track submitted transactions; full indexed history is not yet implemented.
 
 A server-only Transak **sandbox** checkout/order-status adapter is prepared and disabled pending partner credentials and IP allowlisting. No live card/bank payments, public customer accounts, mainnet signing, smart-contract wallets, Bitcoin/Solana, embedded key generation/import, or WalletConnect/mobile sessions are enabled. See [what to configure](docs/PROVIDER-SETUP.md) and [crypto verification evidence](docs/CRYPTO-TOOLS-VERIFICATION.md).
 
@@ -56,11 +58,11 @@ npm audit --omit=dev --prefix firebase-wallet/functions
 
 `npm run build` bundles the owner frontend into `wallet-assets/app.js`, builds `firebase-wallet/functions/dashboard.html`, and pins its exact script hash in `owner.html`. Commit all generated files and lockfiles with their source. The backend returns the dashboard document only after owner verification. Its opaque-origin sandbox has no access to owner tokens, wallet providers, storage or network requests. Preview edits stay in memory until sign-out/reload. CI checks rebuild reproducibility, tests and high-severity advisories. The pinned grpc override fixes a reported Node dependency advisory in Firebase’s unused Firestore package; the owner browser bundle imports Auth, Functions and App Check only.
 
-Static previews can run with `python3 -m http.server 8080`. Live authentication/App Check are configured for the GitHub Pages domain, so local preview alone is not a live acceptance test. Do not disable App Check to make localhost appear production-ready.
+Static previews can run with `python3 -m http.server 8080`. Live authentication/App Check are configured for www.fynxfinanceworld.com, so local preview alone is not a live acceptance test. Do not disable App Check to make localhost appear production-ready.
 
 ## Deployment
 
-GitHub Pages publishes an explicit public-file artifact from the **Verify and publish FYNX Wallet** Actions workflow. Deployment depends on passing tests, generated-file checks and dependency audits. `npm run pages:build` creates `_site` and a public revision/hash manifest. Verify both jobs and the published `release-manifest.json` after pushing. See the [release process](docs/RELEASE-PROCESS.md).
+GitHub Pages publishes an explicit public-file artifact from the **Verify and publish FYNX Finance World Wallet** Actions workflow. Deployment depends on passing tests, generated-file checks and dependency audits. `npm run pages:build` creates `_site` and a public revision/hash manifest. Verify both jobs and the published `release-manifest.json` after pushing. See the [release process](docs/RELEASE-PROCESS.md).
 
 After dashboard edits, build first, deploy the workspace function, then promptly push the matching owner page. The HTML and parent CSP hash must match; a stale version fails closed with a refresh message. Deploy only the intended function:
 

@@ -108,7 +108,7 @@ test('the markdown record is readable and never contains an email address', () =
   ({ log } = answerRequest(log, 'pr-1', { answered: '2026-10-10' }));
   ({ log } = add(log, { received: '2026-11-02', note: 'Asked twice' }, 2));
   const md = logMarkdown(log, today);
-  assert.match(md, /^# FYNX Wallet waitlist privacy requests/);
+  assert.match(md, /^# FYNX Finance World Wallet waitlist privacy requests/);
   assert.match(md, /Open: 1/);
   assert.match(md, /Answered: 1 · 1 on time, 0 late · average 9 days/);
   assert.match(md, /\| 2026-11-02 \| Asked what we hold \| 2026-12-02 \| Due in 25 days \| — \| — \| Asked twice \|/);

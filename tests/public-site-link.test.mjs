@@ -25,7 +25,7 @@ const kinds = r => Array.from(r.findings, f => f[0]);
 test('security page shows the link checker with a deep link and jump chip', () => {
   for (const hash of ['#security', '#security/link']) {
     const { app, context: c } = load(hash);
-    assert.equal(c.document.title, 'Security · FYNX Wallet', hash);
+    assert.equal(c.document.title, 'Security · FYNX Finance World Wallet', hash);
     assert.match(app.innerHTML, /id="sec-link"/);
     assert.match(app.innerHTML, /id="link-input"/);
     assert.match(app.innerHTML, /href="#security\/link"[^>]*>Check a link</);
@@ -45,7 +45,7 @@ test('empty input gives no result; secrets are refused and cleared', () => {
 });
 
 test('official addresses match, including subdomains, without bait warnings', () => {
-  for (const [url, name] of [['https://metamask.io/download/', 'MetaMask'], ['app.uniswap.org', 'Uniswap'], ['https://www.ledger.com', 'Ledger'], ['https://ea-la.github.io/FYNX-Wallet/#security', 'FYNX'], ['https://support.metamask.io/restore', 'MetaMask']]) {
+  for (const [url, name] of [['https://metamask.io/download/', 'MetaMask'], ['app.uniswap.org', 'Uniswap'], ['https://www.ledger.com', 'Ledger'], ['https://www.fynxfinanceworld.com/wallet/#security', 'FYNX'], ['https://support.metamask.io/restore', 'MetaMask']]) {
     const r = check(url);
     assert.equal(r.kind, 'ok', url);
     assert.equal(r.official.name, name, url);

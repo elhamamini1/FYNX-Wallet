@@ -50,7 +50,7 @@ This deploys only the FYNX owner function. Never run a plain `firebase deploy` i
 
 ## Step 5 — Check
 
-1. Open the [owner workspace](https://ea-la.github.io/FYNX-Wallet/owner.html) → **Launch readiness → Your services → Check my services**. Each service shows **Working**, **Not added yet**, **Key looks wrong** or **Not answering**.
+1. Open the [owner workspace](https://www.fynxfinanceworld.com/wallet/owner.html) → **Launch readiness → Your services → Check my services**. Each service shows **Working**, **Not added yet**, **Key looks wrong** or **Not answering**.
 2. Open **Crypto tools → Portfolio & history**. Press **Check balances**, then choose a network and press **Load history**. Compare one transfer with the block explorer link next to it.
 3. Record the results in Launch readiness (Assets gate: "Compare balances" and "Track confirmation").
 

@@ -78,7 +78,7 @@ test('privacy, practice and dates are counts and fixed words only', () => {
 
 test('the Markdown update leaves notes, references and follow-up text out', () => {
   const text = updateMarkdown(build(7), { generated: new Date(NOW) });
-  assert.match(text, /^# FYNX Wallet launch progress update/);
+  assert.match(text, /^# FYNX Finance World Wallet launch progress update/);
   assert.match(text, /Period: last 7 days \(2026-11-05 to 2026-11-11\)/);
   assert.match(text, /## Owner steps finished in the last 7 days/);
   assert.match(text, /\(Passed, 2026-11-09\)/);

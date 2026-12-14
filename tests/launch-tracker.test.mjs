@@ -138,7 +138,7 @@ test('a copied report reads back into the same records, notes and times', () => 
 test('report import tolerates chat apps that drop escapes and old date-only lines, and refuses secrets', () => {
   const [g, s] = ownerSteps[0], [g2, s2] = ownerSteps[1];
   const phrase = 'abandon ability able about above absent absorb abstract absurd abuse access accident';
-  const text = [`# FYNX Wallet launch test report`, '', `## ${g.title}`, '', `- Passed (2026-11-03): ${s.text} Note: Chrome *beta*`,
+  const text = [`# FYNX Finance World Wallet launch test report`, '', `## ${g.title}`, '', `- Passed (2026-11-03): ${s.text} Note: Chrome *beta*`,
     `* Failed: ${s2.text} Note: ${phrase}`, '- Passed (2026-11-03): A step that does not exist', 'random text'].join('\n');
   const out = parseReport(text, plan);
   assert.deepEqual(out.records[stepKey(g.id, s.id)], { result: 'pass', note: 'Chrome *beta*', at: Date.UTC(2026, 10, 3) });

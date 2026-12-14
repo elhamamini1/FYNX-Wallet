@@ -118,7 +118,7 @@ test('cleanSession drops unknown keys and bad values, round-trips a real session
 test('plan and summary texts carry results only, no notes', () => {
   const planned = planSession(plan, {}, { minutes: 15, have: ['phone'] });
   const md = planMarkdown(planned, { have: ['phone'], date: new Date('2026-11-10T08:00:00Z') });
-  assert.match(md, /# FYNX Wallet: test session plan/);
+  assert.match(md, /# FYNX Finance World Wallet: test session plan/);
   assert.match(md, /Time: 15 minutes\. With you: phone or iPad\./);
   assert.match(md, /^1\. \[ \] /m);
   const s = startSession(planned, { minutes: 15, have: ['phone'], now: Date.parse('2026-11-10T08:00:00Z') });

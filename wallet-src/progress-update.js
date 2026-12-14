@@ -161,7 +161,7 @@ export function updateMarkdown(u, { generated = new Date() } = {}) {
   L.push(`- Waitlist privacy requests: ${u.privacy.received} received and ${u.privacy.answered} answered in this period; ${u.privacy.open} open${u.privacy.overdue ? `, ${u.privacy.overdue} past FYNX’s 30-day target` : ''}.`);
   L.push(`- Incident practice: ${u.drills ? `${plural(u.drills, 'run')} finished in this period` : 'no run in this period'}; ${u.followUps.total ? `${u.followUps.open} of ${plural(u.followUps.total, 'follow-up')} still open` : 'no follow-ups recorded'}.`);
   L.push('');
-  L.push('Prepared in the FYNX owner workspace from results recorded in one browser. No notes, references, email addresses, wallet addresses or keys are included. FYNX Wallet is not launched; public sign-up stays on the waitlist.');
+  L.push('Prepared in the FYNX owner workspace from results recorded in one browser. No notes, references, email addresses, wallet addresses or keys are included. FYNX Finance World Wallet is not launched; public sign-up stays on the waitlist.');
   return L.join('\n');
 }
 

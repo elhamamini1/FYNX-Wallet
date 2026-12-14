@@ -150,7 +150,7 @@ export function logSummary(log, today) {
 export function logMarkdown(log, today) {
   const s = logSummary(log, today), cell = v => String(v || '').replace(/\|/g, '/');
   const lines = [
-    '# FYNX Wallet waitlist privacy requests', '',
+    '# FYNX Finance World Wallet waitlist privacy requests', '',
     `Exported ${today}. Answer target: ${TARGET_DAYS} days from arrival (FYNX's own target; counsel confirms the legal deadline).`, '',
     `- Open: ${s.open}${s.overdue ? ` (${s.overdue} overdue)` : ''}${s.dueSoon ? ` · ${s.dueSoon} due within ${DUE_SOON_DAYS} days` : ''}`,
     `- Answered: ${s.answered}${s.answered ? ` · ${s.onTime} on time, ${s.late} late · average ${s.avgDays} days` : ''}`, '',

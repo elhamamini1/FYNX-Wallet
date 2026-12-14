@@ -136,7 +136,7 @@ export function historyHeadline(h) {
 }
 
 // Markdown for an email, a board update or the engineer. Fixed words and dates only.
-export function historyMarkdown(h, { product = 'FYNX Wallet', generated = new Date() } = {}) {
+export function historyMarkdown(h, { product = 'FYNX Finance World Wallet', generated = new Date() } = {}) {
   const L = [`# ${md(product)} launch history`, '', `Written ${generated.toISOString().slice(0, 16).replace('T', ' ')} UTC. Showing: ${whoLabels[h.who]}.`, '', historyHeadline(h), ''];
   L.push('## Done by the end of each week', '');
   for (const r of h.running) L.push(`- ${weekTitle(r.week)}: ${r.done} of ${h.total} (${r.percent}%)${r.added ? `, ${r.added} added` : ''}${r.current ? ' (this week so far)' : ''}`);
@@ -167,7 +167,7 @@ export function historyMarkdown(h, { product = 'FYNX Wallet', generated = new Da
     for (const e of h.undated) L.push(`- ${byLabels[e.by]} · ${md(e.gate)}: ${md(e.text)}`);
     L.push('');
   }
-  L.push('Checklist dates are the day the step was recorded as done in the FYNX launch checklist. Evidence dates are the “Arrived” dates entered in one browser; evidence alone does not mark a step done. Owner results are the time they were recorded in one browser. No notes are included. FYNX Wallet is not launched; public sign-up stays on the waitlist.');
+  L.push('Checklist dates are the day the step was recorded as done in the FYNX launch checklist. Evidence dates are the “Arrived” dates entered in one browser; evidence alone does not mark a step done. Owner results are the time they were recorded in one browser. No notes are included. FYNX Finance World Wallet is not launched; public sign-up stays on the waitlist.');
   return L.join('\n');
 }
 

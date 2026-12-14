@@ -68,7 +68,7 @@ test('Ethereum checksum check uses real Keccak-256 and catches typos', () => {
 
 test('security page has a scam self-check with escalating verdicts', () => {
   const { app, context } = load('#security');
-  assert.equal(context.document.title, 'Security · FYNX Wallet');
+  assert.equal(context.document.title, 'Security · FYNX Finance World Wallet');
   assert.match(app.innerHTML, /Is this a scam\?/);
   assert.ok((app.innerHTML.match(/class="scam-item"/g) || []).length >= 8);
   assert.match(app.innerHTML, /Before you approve anything/);
@@ -81,7 +81,7 @@ test('security page has a scam self-check with escalating verdicts', () => {
 
 test('features page is a full tour with honest status labels and a review walkthrough', () => {
   const { app, context } = load('#features');
-  assert.equal(context.document.title, 'Features · FYNX Wallet');
+  assert.equal(context.document.title, 'Features · FYNX Finance World Wallet');
   for (const name of ['Portfolio', 'Buy and sell', 'Send and receive', 'Swap', 'Your keys']) assert.match(app.innerHTML, new RegExp(`Illustrative ${name.toLowerCase()} preview`));
   assert.equal((app.innerHTML.match(/class="ft-row/g) || []).length, 5);
   assert.equal((app.innerHTML.match(/class="review-line"/g) || []).length, 6);

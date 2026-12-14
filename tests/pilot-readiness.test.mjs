@@ -136,12 +136,12 @@ test('once the approval step is recorded the verdict says so', () => {
 test('the approval sheet: draft while blocked, signable when ready, decisions in it, nothing secret', () => {
   const blocked = pilotReadiness({ plan, answers: limits(), now: NOW });
   const draft = approvalMarkdown(blocked, { plan, answers: limits(), date: new Date(NOW) });
-  assert.match(draft, /^# FYNX Wallet pilot release approval \(DRAFT: not ready\)/);
+  assert.match(draft, /^# FYNX Finance World Wallet pilot release approval \(DRAFT: not ready\)/);
   assert.match(draft, /Not ready to sign: \d+ checks still to finish/);
   const { plan: p, records } = finishedPlan();
   const ready = pilotReadiness({ plan: p, records, answers: limits(), drill: practised(), register: confirmed, emergency: goodEmergency, sheet: { state: 'current' }, access: { total: 5, fine: 5 }, privacy: { open: 0 }, now: NOW });
   const text = approvalMarkdown(ready, { plan: p, answers: limits(), mainnet: { enabled: true, ETH: '0.02', USDC: '100' }, date: new Date(NOW) });
-  assert.match(text, /^# FYNX Wallet pilot release approval\n/);
+  assert.match(text, /^# FYNX Finance World Wallet pilot release approval\n/);
   assert.match(text, /Prepared: 2026-11-14/);
   assert.match(text, /- Who: 50 people from the waitlist in Texas, Florida\./);
   assert.match(text, /at most US\$100 per transfer and US\$500 per person per month/);

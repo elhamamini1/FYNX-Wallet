@@ -21,7 +21,7 @@ function load(hash) {
 
 test('help page lists grouped questions with search and expand controls', () => {
   const { app, context } = load('#faq');
-  assert.equal(context.document.title, 'Questions · FYNX Wallet');
+  assert.equal(context.document.title, 'Questions · FYNX Finance World Wallet');
   const total = context.faqGroups.reduce((t, [, q]) => t + q.length, 0);
   assert.ok(total >= 15, `expected a substantial FAQ, got ${total}`);
   assert.equal((app.innerHTML.match(/<details /g) || []).length, total);

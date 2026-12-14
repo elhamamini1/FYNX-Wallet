@@ -124,7 +124,7 @@ export function headline(result) {
 
 // Counts only, no email addresses: safe to paste into a message or the decision notes.
 export function pilotSummary(result, { states = '', stopRequests = 0, date = new Date().toISOString().slice(0, 10) } = {}) {
-  const lines = [`FYNX Wallet pilot invite list (${date})`];
+  const lines = [`FYNX Finance World Wallet pilot invite list (${date})`];
   lines.push(`Group size wanted: ${result.size} · Invited: ${result.invited.length} · Reserve: ${result.reserve.length} · Eligible: ${result.eligible}`);
   lines.push(`Order: ${result.order === 'draw' ? `fair draw with code "${result.code}" (the same code and registrations give the same list)` : 'earliest sign-ups first'}`);
   lines.push(result.complete ? `Based on all ${result.total} registrations` : `Based on ${result.loaded} of ${result.total} registrations: load all before sending invitations`);

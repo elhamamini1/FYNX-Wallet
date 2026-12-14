@@ -24,10 +24,10 @@ test('Real ECDSA wallet signature verifies only the exact server challenge and a
   const challenge = createWalletChallenge(OWNER_UID, { address: wallet.address, chainId: 11155111 });
   const signature = await wallet.signMessage(challenge.message);
   assert.deepEqual(verifyWalletChallenge(challenge, OWNER_UID, signature), { address: wallet.address, chainId: 11155111 });
-  assert.ok(challenge.message.includes(`URI: ${ORIGIN}/FYNX-Wallet/owner.html`));
+  assert.ok(challenge.message.includes(`URI: ${ORIGIN}/wallet/owner.html`));
   assert.throws(() => verifyWalletChallenge(challenge, 'other-user', signature));
   assert.throws(() => verifyWalletChallenge(challenge, OWNER_UID, signature, challenge.expiresAt));
-  assert.throws(() => verifyWalletChallenge({ ...challenge, message: challenge.message.replace('ea-la.github.io', 'evil.example') }, OWNER_UID, signature));
+  assert.throws(() => verifyWalletChallenge({ ...challenge, message: challenge.message.replace('www.fynxfinanceworld.com', 'evil.example') }, OWNER_UID, signature));
   assert.throws(() => verifyWalletChallenge(challenge, OWNER_UID, '0x1234'));
   assert.throws(() => createWalletChallenge(OWNER_UID, { address: wallet.address, chainId: 1 }));
   const wrongSignature = await Wallet.createRandom().signMessage(challenge.message);

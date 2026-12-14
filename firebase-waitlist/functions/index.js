@@ -13,7 +13,7 @@ const RETENTION_MS = 365 * 24 * 60 * 60 * 1000;
 exports.joinFynxWalletWaitlist = onCall({
   region: 'us-central1',
   enforceAppCheck: true,
-  cors: ['https://ea-la.github.io'],
+  cors: ['https://www.fynxfinanceworld.com'],
   maxInstances: 5,
   timeoutSeconds: 30,
 }, async (request) => {

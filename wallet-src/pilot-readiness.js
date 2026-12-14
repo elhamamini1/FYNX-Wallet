@@ -175,14 +175,14 @@ const md = s => String(s).replace(/\s+/g, ' ').replace(/([\\`*_[\]<>|])/g, '\\$1
 const STATE_WORD = { ok: 'OK', warn: 'Look at', block: 'To finish', info: 'Note' };
 const SUPPORT_REPLY = { '1h': '1 hour', same: 'the same business day', '24h': '24 hours', '48h': '48 hours' };
 const SUPPORT_HOURS = { business: 'business hours, Monday to Friday', extended: 'every day, daytime', always: 'around the clock for security problems' };
-const REPO = 'https://github.com/EA-LA/FYNX-Wallet/blob/main';
+const REPO = 'https://github.com/elhamamini1/FYNX-Wallet/blob/main';
 
 // The written approval for checklist step pilot/approve, ready to print or paste into an email to yourself.
 // Fixed words, the owner's own decision answers and counts only: no addresses, emails or keys.
 export function approvalMarkdown(result, { plan, answers = {}, mainnet = null, price = null, date = new Date() } = {}) {
   const limits = answers[stepKey('pilot', 'limits')] || {}, support = answers[stepKey('pilot', 'support')] || {};
   const ready = result.verdict !== 'blocked';
-  const L = [`# ${plan?.product || 'FYNX Wallet'} pilot release approval${ready ? '' : ' (DRAFT: not ready)'}`, '',
+  const L = [`# ${plan?.product || 'FYNX Finance World Wallet'} pilot release approval${ready ? '' : ' (DRAFT: not ready)'}`, '',
     `Prepared: ${date.toISOString().slice(0, 10)}`,
     ready ? 'Every check below is finished. Read the points marked “Look at”, then sign.' : `Not ready to sign: ${plural(result.blockers, 'check')} still to finish (marked “To finish”).`, '',
     '## The pilot', '',
@@ -201,7 +201,7 @@ export function approvalMarkdown(result, { plan, answers = {}, mainnet = null, p
     '- we can no longer check transfers because a provider is down.', '',
     `Rollback steps: ${REPO}/docs/PILOT-ROLLBACK.md`, '',
     '## Approval', '',
-    'I approve opening FYNX Wallet to the pilot group above, within these limits, and only while the checks above stay finished.', '',
+    'I approve opening FYNX Finance World Wallet to the pilot group above, within these limits, and only while the checks above stay finished.', '',
     'Name: ______________________    Signature: ______________________    Date: ____________', '',
     'Then record “Give final written approval” as Passed in Launch readiness (pilot gate) with the date. FYNX never approves or switches anything on by itself.');
   return L.join('\n');

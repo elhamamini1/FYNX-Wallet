@@ -235,7 +235,7 @@ export function decisionRecord(plan, records, answers, { date = new Date() } = {
 
 const pick = (answers, gate, step) => answers[stepKey(gate, step)] || {};
 const label = (gate, step, field, value) => { const d = DECISIONS.find(x => x.gate === gate && x.step === step); return optionLabel(d.fields.find(f => f.id === field), value); };
-const REPO = 'https://github.com/EA-LA/FYNX-Wallet/blob/main';
+const REPO = 'https://github.com/elhamamini1/FYNX-Wallet/blob/main';
 
 // A first-call sheet for U.S. counsel, filled with the owner's answers where they exist. Questions, not advice.
 export function counselSheet(plan, answers = {}, { date = new Date() } = {}) {
@@ -296,7 +296,7 @@ export function counselSheet(plan, answers = {}, { date = new Date() } = {}) {
     `- Launch readiness: ${REPO}/docs/LAUNCH-READINESS.md`,
     `- Operating procedure: ${REPO}/docs/OPERATIONS.md`,
     `- Threat model: ${REPO}/FYNX-Wallet-threat-model.md`,
-    '- Public privacy notice: https://ea-la.github.io/FYNX-Wallet/#privacy',
+    '- Public privacy notice: https://www.fynxfinanceworld.com/wallet/#privacy',
     '',
     'References for counsel (not determinations): FinCEN guidance on convertible virtual currency business models (2019) and OFAC sanctions compliance guidance for the virtual currency industry.');
   return L.join('\n');
