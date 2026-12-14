@@ -100,8 +100,8 @@ test('server: the switch needs a fresh sign-in, is audited and reaches the sessi
   const block = src.slice(src.indexOf("case 'mainnet-settings'"), src.indexOf("case 'dashboard'"));
   assert.match(block, /cleanMainnetRequest\(input\)/); assert.match(block, /audit\(db, user\.uid, setting\.enabled \? 'mainnet\.on' : 'mainnet\.off'\)/);
   assert.ok(src.indexOf("case 'mainnet-settings'") > src.indexOf('await ownerGuard('));
-  assert.match(src, /mainnet: readMainnet\(wallet\.data\(\)\?\.mainnet\)/);
-  assert.match(src, /mainnet: readMainnet\(\(await profile\.get\(\)\)\.data\(\)\?\.mainnet\)/);
+  assert.match(src, /mainnet: MAINNET_RELEASED \? readMainnet\(wallet\.data\(\)\?\.mainnet\)/);
+  assert.match(src, /mainnet: MAINNET_RELEASED \? readMainnet\(\(await profile\.get\(\)\)\.data\(\)\?\.mainnet\)/);
   const app = await readFile(new URL('../wallet-src/app.js', import.meta.url), 'utf8');
   assert.match(app, /clearServices\(\); clearPortfolio\(\); clearMainnet\(\);/, 'sign-out turns the local policy off');
 });

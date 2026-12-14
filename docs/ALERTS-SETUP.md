@@ -1,5 +1,7 @@
 # Alert setup guide (Google Cloud)
 
+**[December 14, 2026 update](FREE-READINESS.md)** — The on-demand website check does not send alerts. A monitored destination and confirmed delivery are still required.
+
 For the launch step **Monitoring, backups and incident recovery → Set up those alerts in Google Cloud and send a test alert**.
 Project: `fynx-c7a28`. Functions: `fynxWalletWorkspace` (owner workspace) and `joinFynxWalletWaitlist` (public waitlist), both 2nd gen in `us-central1`.
 

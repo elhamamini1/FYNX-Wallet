@@ -32,9 +32,11 @@ const records = {
 };
 
 test('the real checklist: every done step has a valid date, open steps have none', () => {
-  assert.deepEqual(checkDoneDates(plan, TODAY), []);
+  const releaseDay = plan.updated;
+  assert.ok(validDate(releaseDay) && releaseDay <= new Date().toISOString().slice(0,10));
+  assert.deepEqual(checkDoneDates(plan, releaseDay), []);
   assert.ok(validDate(plan.started));
-  for (const g of plan.items) for (const s of g.steps) if (s.done) assert.ok(s.doneOn >= plan.started && s.doneOn <= TODAY, `${g.id}/${s.id}`);
+  for (const g of plan.items) for (const s of g.steps) if (s.done) assert.ok(s.doneOn >= plan.started && s.doneOn <= releaseDay, `${g.id}/${s.id}`);
 });
 
 test('done-date check refuses missing, impossible, early, future and stray dates', () => {

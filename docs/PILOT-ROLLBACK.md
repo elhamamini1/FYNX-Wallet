@@ -1,5 +1,7 @@
 # Pilot rollback and reconciliation plan
 
+**[December 14, 2026 update](FREE-READINESS.md)** — The current release locks Base transfers in code. There is no owner switch. The switch instructions below concern a potential future release. The local pilot pause and fresh-process restore passed. The staffed exercise remains open.
+
 This is the plan for the **pilot / rollback** launch step: how to stop a small real-money pilot quickly and safely, and how to prove afterwards that every transfer is accounted for. It does not switch anything on. Real-money sending on Base stays off until you turn it on yourself ([SERVICES-SETUP.md](SERVICES-SETUP.md#turning-on-real-money-sending-base)).
 
 FYNX is self-custody: FYNX never holds customer funds and cannot reverse, freeze or recover an on-chain transfer. "Rollback" therefore means **stop new activity, put the software back to the last good version, and reconcile** — not undoing transfers.

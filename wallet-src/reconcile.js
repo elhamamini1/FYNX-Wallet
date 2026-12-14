@@ -154,8 +154,8 @@ export function reconcile(input = {}) {
 
   const findings = [];
   const add = (tone, text) => findings.push({ tone, text });
-  if (!complete) add('todo', 'The history has more than 100 transfers, so only the newest 100 were checked. Totals and balance checks cover those only.');
-  if (!items.length) add('ok', `No ETH or USDC transfers on ${network} for this wallet yet.`);
+  if (!complete) add('todo', 'History is partial. Totals include only loaded transfers. Verify missing activity in an explorer.');
+  if (!items.length && complete) add('ok', `No ETH or USDC transfers on ${network} for this wallet yet.`);
   if (matched) add('ok', `${matched} transfer${matched === 1 ? '' : 's'} in the history ${matched === 1 ? 'was' : 'were'} submitted from this page.`);
   if (fromEarlier) add('ok', `${fromEarlier} transfer${fromEarlier === 1 ? '' : 's'} in the history ${fromEarlier === 1 ? 'was' : 'were'} submitted from FYNX in an earlier session on this browser.`);
   if (explained.length) add('ok', `${explained.length} outgoing transfer${explained.length === 1 ? '' : 's'} you marked as yours: ${[...new Set(explained.map(t => REASON_TEXT[t.reason] || 'marked'))].join('; ')}.`);

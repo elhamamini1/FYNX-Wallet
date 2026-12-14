@@ -1,5 +1,7 @@
 # Wallet phase-one verification
 
+**[December 14, 2026 update](FREE-READINESS.md)** — This page preserves earlier release evidence. The active domain is www.fynxfinanceworld.com/wallet/.
+
 Date: October 17, 2026. Environment: Firebase `fynx-c7a28`, GitHub Pages origin `https://ea-la.github.io`, Node 22 deployment runtime. Public release remains a waitlist; this is an owner-only Sepolia workspace.
 
 ## Live Firebase evidence

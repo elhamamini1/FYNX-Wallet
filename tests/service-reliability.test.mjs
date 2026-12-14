@@ -27,7 +27,7 @@ function healthy(n, every, end = NOW, log = cleanChecks(null, end)) {
 test('key, limits and services are fixed; the server backend shape matches', () => {
   assert.match(RELIABILITY_KEY, /^fynx-owner-.*-v1$/);
   assert.equal(KEEP_DAYS, 90); assert.equal(MAX_CHECKS, 1500); assert.equal(AUTO_MINUTES, 10);
-  assert.deepEqual(SERVICES.map(s => s.id), ['server', 'alchemy', 'backup', 'coingecko']);
+  assert.deepEqual(SERVICES.map(s => s.id), ['server', 'primary', 'chainlink', 'alchemy', 'backup', 'coingecko']);
   const providers = readFileSync(new URL('../firebase-wallet/functions/providers.js', import.meta.url), 'utf8');
   for (const id of ['alchemy', 'coingecko', 'backup']) assert.match(providers, new RegExp(`id: '${id}'`), `backend still reports ${id}`);
   assert.match(providers, /state: 'working', ms: Date\.now\(\) - start/);
@@ -182,7 +182,8 @@ test('the workspace wires it: markup, timing, sign-out stops the re-check, go / 
   const app = readFileSync(new URL('../wallet-src/app.js', import.meta.url), 'utf8');
   const html = readFileSync(new URL('../owner.html', import.meta.url), 'utf8');
   for (const id of ['svc-auto', 'svc-auto-status', 'svc-reliability']) assert.match(html, new RegExp(`id="${id}"`));
-  assert.match(app, /recordStatus\(serviceLog, data, \{ now: Date\.now\(\), ms: Date\.now\(\) - started, auto \}\)/);
+  assert.match(app, /const ms = Date\.now\(\) - started;[\s\S]*await readServiceStatus\(\)/, 'measure the owner response separately from the public network probes');
+  assert.match(app, /recordStatus\(serviceLog, data, \{ now: Date\.now\(\), ms, auto \}\)/);
   assert.match(app, /if \(serverDownError\(error\)\) \{ serviceLog = recordServerDown/);
   assert.match(app, /function clearServices\(\) \{[^\n]*stopServiceAuto\(\)/, 'sign-out stops automatic checks');
   assert.match(app, /if \(!svcAuto \|\| !session\) return;/);

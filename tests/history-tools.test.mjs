@@ -112,7 +112,7 @@ test('CSV: exact amounts, full IDs, explorer links, labels, formula-safe cells, 
 test('summary has totals and months but no addresses or transaction IDs', () => {
   const list = cleanTransfers(raw);
   const text = summaryText(filterTransfers(list, { token: 'ETH' }), history, { filter: { token: 'ETH' }, more: true, date: '2026-11-11' });
-  assert.match(text, /^FYNX transaction history · Base Sepolia · 2026-11-11\n2 transfers \(ETH only\) · newest 100 loaded/);
+  assert.match(text, /^FYNX transaction history · Base Sepolia · 2026-11-11\n2 transfers \(ETH only\) · partial history/);
   assert.match(text, /- ETH: received 0\.1 \(1\), sent 0\.03 \(1\), net \+0\.07/);
   assert.match(text, /- November 2026: 1 transfer · ETH in 0 \/ out 0\.03/);
   assert.match(text, /Other wallets: 2 \(2 with a single transfer\)\./);

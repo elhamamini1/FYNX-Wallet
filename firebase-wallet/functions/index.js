@@ -2,6 +2,7 @@ import { defineSecret } from 'firebase-functions/params';
 import { providerStatus, createCheckout, checkoutStatus } from './fiat.js';
 const transakSandbox = defineSecret('FYNX_TRANSAK_SANDBOX');
 // Data-provider keys (Alchemy, CoinGecko) as one JSON secret; create it as {} before deploying. See docs/SERVICES-SETUP.md.
+const MAINNET_RELEASED = false;
 const dataProviders = defineSecret('FYNX_PROVIDERS');
 import { providerConfig, servicesStatus, portfolio, history, prices } from './providers.js';
 import { cleanMainnetRequest, readMainnet } from './mainnet.js';
@@ -45,11 +46,12 @@ export const fynxWalletWorkspace = onCall({
         return createCheckout({ raw: transakSandbox.value(), db, uid: user.uid, wallet: snap.data()?.wallet, input, ip: request.rawRequest.ip });
       }
       case 'fiat-status': return checkoutStatus({ raw: transakSandbox.value(), db, uid: user.uid, input });
-      case 'services-status': return await servicesStatus(providerConfig(dataProviders.value()), { transak: providerStatus(transakSandbox.value()), mainnet: readMainnet((await profile.get()).data()?.mainnet) });
+      case 'services-status': return await servicesStatus(providerConfig(dataProviders.value()), { transak: providerStatus(transakSandbox.value()), mainnet: MAINNET_RELEASED ? readMainnet((await profile.get()).data()?.mainnet) : null });
       case 'portfolio': return await portfolio((await profile.get()).data()?.wallet, providerConfig(dataProviders.value()));
       case 'history': return await history((await profile.get()).data()?.wallet, input, providerConfig(dataProviders.value()));
       case 'prices': return await prices(providerConfig(dataProviders.value()));
       case 'mainnet-settings': {
+        if (!MAINNET_RELEASED) fail('failed-precondition', 'Real-money transfers are locked.');
         // Real-money sending on Base: only the owner, after a fresh sign-in, with limits under the code caps.
         let setting;
         try { setting = cleanMainnetRequest(input); } catch (error) { fail('invalid-argument', error.message); }
@@ -62,7 +64,7 @@ export const fynxWalletWorkspace = onCall({
       case 'session': {
         const wallet = await profile.get();
         const keys = await db.collection('fynxWalletPasskeys').where('uid', '==', user.uid).get();
-        return { ok: true, role: 'owner', wallet: wallet.exists ? wallet.data().wallet || null : null, mainnet: readMainnet(wallet.data()?.mainnet), passkeys: keys.docs.map(d => ({ id: d.id, createdAt: d.data().createdAt?.toDate().toISOString() || null })) };
+        return { ok: true, role: 'owner', wallet: wallet.exists ? wallet.data().wallet || null : null, mainnet: MAINNET_RELEASED ? readMainnet(wallet.data()?.mainnet) : null, passkeys: keys.docs.map(d => ({ id: d.id, createdAt: d.data().createdAt?.toDate().toISOString() || null })) };
       }
       case 'wallet-challenge': {
         const challenge = createWalletChallenge(user.uid, input);

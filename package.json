@@ -7,7 +7,9 @@
     "build": "node scripts/build-wallet.mjs",
     "test": "node tests/demo-check.cjs && node tests/waitlist-check.cjs && node tests/waitlist-ui-check.cjs && node --test tests/*.test.mjs",
     "check": "npm run build && npm test",
-    "pages:build": "node scripts/build-pages.mjs"
+    "pages:build": "node scripts/build-pages.mjs",
+    "test:pilot": "sh pilot/run.sh",
+    "check:live": "node scripts/check-live.mjs"
   },
   "dependencies": {
     "@simplewebauthn/browser": "14.0.0",

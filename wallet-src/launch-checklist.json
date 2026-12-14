@@ -150,29 +150,31 @@
       "title": "Separate accounts for every customer",
       "status": "not-started",
       "responsibility": "Engineering",
-      "current": "Public customer accounts are deliberately closed; the backend authorizes one owner.",
-      "next": "Implement per-user profiles, wallet ownership, session revocation, abuse limits and cross-account isolation tests on the selected production infrastructure. Open registration only after approval.",
-      "evidence": "docs/LAUNCH-READINESS.md",
+      "current": "The live service admits only the owner. An isolated, disabled customer pilot now has per-user profiles, wallet ownership, verified invitations, revocation, enrollment controls and cross-account tests. The pilot passed in Firebase emulators.",
+      "next": "Deploy to isolated staging with a verified app entry point, signup abuse protection and trusted eligibility data. Repeat cross-account tests on that setup before inviting anyone.",
+      "evidence": "docs/FREE-READINESS.md",
       "steps": [
         {
           "id": "profiles",
           "by": "engineering",
-          "text": "Per-customer profiles and wallet ownership records.",
-          "done": false
+          "text": "Per-customer profiles and verified wallet ownership records in the isolated pilot.",
+          "done": true,
+          "doneOn": "2026-12-14"
         },
         {
           "id": "isolation",
           "by": "engineering",
-          "text": "Cross-account isolation tests: one customer can never read or act on another’s data.",
+          "text": "Cross-account profile access, session substitution, concurrent wallet claims and direct database requests tested in the pilot emulators.",
           "after": [
             "public-accounts/profiles"
           ],
-          "done": false
+          "done": true,
+          "doneOn": "2026-12-14"
         },
         {
           "id": "abuse",
           "by": "engineering",
-          "text": "Session revocation, rate limits and abuse controls for public sign-up.",
+          "text": "Apply the tested session and rate controls to an isolated registration service. Verify public signup protection and abuse handling end to end.",
           "done": false
         },
         {
@@ -379,9 +381,9 @@
       "title": "Live assets, balances and transaction history",
       "status": "device-testing",
       "responsibility": "Engineering + infrastructure provider",
-      "current": "Live ETH/USDC balances on Ethereum Sepolia, Base Sepolia and read-only Base. Session transaction journal and hash lookup are implemented, and each check reports confirmations and detects replaced (sped-up or cancelled), dropped and reorganised transactions. The separate dashboard remains a simulation.",
-      "next": "The repository contains provider adapters. Configure, deploy and verify complete indexed transaction history, production RPC failover and market prices before relying on them. Bitcoin and Solana are not implemented.",
-      "evidence": "docs/CRYPTO-TOOLS-VERIFICATION.md",
+      "current": "The owner can opt into read-only ETH and USDC balance checks with fallback connections on three networks. Chainlink supplies reference prices. History covers indexed direct ETH and USDC on two testnets and recent USDC logs on Base. Tracking supports replacements and confirmations. The separate dashboard uses sample balances.",
+      "next": "Confirm acceptable data rights, complete indexed history and provider reliability under production load. Compare balances and receipts on real devices. Bitcoin and Solana remain outside this release.",
+      "evidence": "docs/FREE-READINESS.md",
       "steps": [
         {
           "id": "live",
@@ -721,7 +723,7 @@
       "title": "Monitoring, backups and incident recovery",
       "status": "external-dependency",
       "responsibility": "Owner + engineering",
-      "current": "Audit retention, rate limits, a connection check and an incident procedure exist. There is no tested alert recipient or restore drill.",
+      "current": "Manual release and network checks, audit records, rate limits and an incident procedure are available. A synthetic Auth and Firestore backup was restored and verified in a fresh emulator. Cloud alert delivery and disaster recovery in a separate project remain unverified.",
       "next": "Assign monitored support/security contacts, set failure/authorization/billing alerts, test delivery, select backup retention and recovery objectives, and restore into an isolated environment. Connection checks are not continuous monitoring.",
       "evidence": "docs/OPERATIONS.md",
       "steps": [
@@ -846,8 +848,8 @@
       "title": "International availability",
       "status": "external-dependency",
       "responsibility": "Business owner + counsel + providers",
-      "current": "Worldwide access is a future goal, not current eligibility or authorization.",
-      "next": "Approve each country and product separately for local requirements, sanctions, payment/provider coverage, data handling and support. Implement an approved-country policy before expansion; do not promise all countries.",
+      "current": "The pilot denies access without an allowed country, a current independent membership review and matching server evidence. Tests used a fictitious country. No real jurisdiction has been enabled.",
+      "next": "Review each market and product, approve a policy and verify a trusted country source on the isolated registration service before accepting applicants.",
       "evidence": "docs/LEGAL-OPERATING-REVIEW.md",
       "steps": [
         {
@@ -882,7 +884,7 @@
       "title": "Controlled public launch",
       "status": "blocked",
       "responsibility": "Owner + engineering + reviewers",
-      "current": "Public customers remain on the waitlist. No launch date, real-funds readiness or flawless operation is claimed.",
+      "current": "Local drills paused active sessions, invalidated old sessions on reopening and detected ledger discrepancies. Two recipient balance changes reconciled exactly on an isolated fork. Public signup and real-money transfers remain locked.",
       "next": "After the applicable gates pass, run a small approved pilot with limits, staffed support, recovery/incident procedures, reconciliation, measured reliability and a rollback decision. Obtain explicit owner release approval before removing the waitlist.",
       "evidence": "docs/LAUNCH-READINESS.md",
       "steps": [
@@ -901,7 +903,7 @@
         {
           "id": "rollback",
           "by": "engineering",
-          "text": "A tested rollback plan and reconciliation reports for the pilot.",
+          "text": "Rehearse rollback with another participant and record an end-to-end pilot reconciliation. Local pause, restoration and fork reconciliation tests passed.",
           "done": false
         },
         {

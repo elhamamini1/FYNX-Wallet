@@ -14,9 +14,13 @@ The public waitlist is live. The owner workspace uses Firebase email/Google auth
 
 The intended market is the U.S. first, followed by separately approved international markets. FYNX is its own product; no MoonPay partnership or integration is planned. The owner dashboard’s **Launch readiness** tab shows the full checklist and a point-in-time connection check.
 
+## December 14 readiness checks
+
+See [test results and remaining steps](docs/FREE-READINESS.md). Run `npm run test:pilot` for local customer isolation and recovery. Run `npm run check:live` for an on-demand release and network check. Customer code and the pilot database rules stay outside both deployments.
+
 ## Current wallet scope
 
-**Ethereum Sepolia and Base Sepolia** support owner testing with ETH and canonical USDC. **Base mainnet is read-only** for balances and swap quotes in the deployed domain migration. The repository also includes provider and real-money settings code outside this deployment. Service keys (Alchemy, CoinGecko) are added once in Secret Manager: see [SERVICES-SETUP.md](docs/SERVICES-SETUP.md). Test transfers include recipient/fee review, simulation and receipt checks; receive QR codes include the network. Base Sepolia ETH/USDC swaps use pinned Uniswap v3 contracts with exact approvals, minimum output and expiry. Limits: 0.01 ETH or 25 USDC. A session journal and hash lookup track submitted transactions; full indexed history is not yet implemented.
+**Ethereum Sepolia and Base Sepolia** support owner testing with ETH and canonical USDC. **Base mainnet is read-only** for balances and swap quotes in the deployed domain migration. [Public read services](docs/SERVICES-SETUP.md) supply optional balances, indicative prices and partial history. A separate server release would be required to use the optional provider adapters. Real-money settings remain locked. Test transfers include recipient/fee review, simulation and receipt checks; receive QR codes include the network. Base Sepolia ETH/USDC swaps use pinned Uniswap v3 contracts with exact approvals, minimum output and expiry. Limits: 0.01 ETH or 25 USDC. A session journal and hash lookup track submitted transactions; full indexed history is not yet implemented.
 
 A server-only Transak **sandbox** checkout/order-status adapter is prepared and disabled pending partner credentials and IP allowlisting. No live card/bank payments, public customer accounts, mainnet signing, smart-contract wallets, Bitcoin/Solana, embedded key generation/import, or WalletConnect/mobile sessions are enabled. See [what to configure](docs/PROVIDER-SETUP.md) and [crypto verification evidence](docs/CRYPTO-TOOLS-VERIFICATION.md).
 

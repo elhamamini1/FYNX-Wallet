@@ -153,7 +153,7 @@ export function summaryText(transfers, history = {}, { filter = {}, more = false
   if (['in', 'out'].includes(filter.direction)) parts.push(filter.direction === 'in' ? 'received only' : 'sent only');
   if (DECIMALS[filter.token]) parts.push(`${filter.token} only`);
   if (String(filter.query || '').trim()) parts.push('matching a search');
-  lines.push(`${transfers.length} transfer${transfers.length === 1 ? '' : 's'}${parts.length ? ` (${parts.join(', ')})` : ''}${more ? ' · newest 100 loaded; older ones are not included' : ''}.`);
+  lines.push(`${transfers.length} transfer${transfers.length === 1 ? '' : 's'}${parts.length ? ` (${parts.join(', ')})` : ''}${more ? ' · partial history, only loaded transfers included' : ''}.`);
   if (!transfers.length) return `${lines.join('\n')}\n`;
   lines.push('', 'Totals:');
   for (const r of totals(transfers)) lines.push(`- ${r.token}: received ${r.received} (${r.countIn}), sent ${r.sent} (${r.countOut}), net ${r.net}`);

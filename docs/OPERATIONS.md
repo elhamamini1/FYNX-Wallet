@@ -1,5 +1,7 @@
 # FYNX Wallet operating procedure
 
+**[December 14, 2026 update](FREE-READINESS.md)** — Run `npm run check:live` for a one-time website and public network check. The local customer pilot remains disabled.
+
 Owner: FYNX finance world inc. Contact: fynxteam5@gmail.com. The owner must confirm who monitors this inbox and its backup coverage before a public launch. No support staffing or legal entity verification is assumed.
 
 ## Current scope

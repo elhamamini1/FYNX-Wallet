@@ -62,18 +62,18 @@ This is an evidence-based work list, not a certification or legal opinion. “Im
 
 ## Separate accounts for every customer
 
-**Current:** Public customer accounts are deliberately closed; the backend authorizes one owner.
+**Current:** The live service admits only the owner. An isolated, disabled customer pilot now has per-user profiles, wallet ownership, verified invitations, revocation, enrollment controls and cross-account tests. The pilot passed in Firebase emulators.
 
-**To finish:** Implement per-user profiles, wallet ownership, session revocation, abuse limits and cross-account isolation tests on the selected production infrastructure. Open registration only after approval.
+**To finish:** Deploy to isolated staging with a verified app entry point, signup abuse protection and trusted eligibility data. Repeat cross-account tests on that setup before inviting anyone.
 
-**Responsible:** Engineering. [Evidence and context](../docs/LAUNCH-READINESS.md).
+**Responsible:** Engineering. [Evidence and context](../docs/FREE-READINESS.md).
 
-**Steps (0 of 4 recorded as done):**
+**Steps (2 of 4 recorded as done):**
 
-- [ ] Engineering: Per-customer profiles and wallet ownership records.
-- [ ] Engineering: Cross-account isolation tests: one customer can never read or act on another’s data. _(after: Per-customer profiles and wallet ownership records)_
-- [ ] Engineering: Session revocation, rate limits and abuse controls for public sign-up.
-- [ ] You: Approve opening registration only after the security, legal and pilot gates pass. _(after: Cross-account isolation tests: one customer can never read or act on another’s data; Session revocation, rate limits and abuse controls for public sign-up; Production security and independent audit → Independent review completed, issues fixed and retested; U.S. launch permissions and consumer protections → Complete the registrations and contracts counsel requires; Controlled public launch → Give final written approval to remove the waitlist for the pilot group)_
+- [x] Engineering: Per-customer profiles and verified wallet ownership records in the isolated pilot. _(done 2026-12-14)_
+- [x] Engineering: Cross-account profile access, session substitution, concurrent wallet claims and direct database requests tested in the pilot emulators. _(done 2026-12-14)_
+- [ ] Engineering: Apply the tested session and rate controls to an isolated registration service. Verify public signup protection and abuse handling end to end.
+- [ ] You: Approve opening registration only after the security, legal and pilot gates pass. _(after: Cross-account profile access, session substitution, concurrent wallet claims and direct…; Apply the tested session and rate controls to an isolated registration service; Production security and independent audit → Independent review completed, issues fixed and retested; U.S. launch permissions and consumer protections → Complete the registrations and contracts counsel requires; Controlled public launch → Give final written approval to remove the waitlist for the pilot group)_
 
 ## Wallet creation and recovery
 
@@ -114,11 +114,11 @@ This is an evidence-based work list, not a certification or legal opinion. “Im
 
 ## Live assets, balances and transaction history
 
-**Current:** Live ETH/USDC balances on Ethereum Sepolia, Base Sepolia and read-only Base. Session transaction journal and hash lookup are implemented, and each check reports confirmations and detects replaced (sped-up or cancelled), dropped and reorganised transactions. The separate dashboard remains a simulation.
+**Current:** The owner can opt into read-only ETH and USDC balance checks with fallback connections on three networks. Chainlink supplies reference prices. History covers indexed direct ETH and USDC on two testnets and recent USDC logs on Base. Tracking supports replacements and confirmations. The separate dashboard uses sample balances.
 
-**To finish:** The repository contains provider adapters. Configure, deploy and verify complete indexed transaction history, production RPC failover and market prices before relying on them. Bitcoin and Solana are not implemented.
+**To finish:** Confirm acceptable data rights, complete indexed history and provider reliability under production load. Compare balances and receipts on real devices. Bitcoin and Solana remain outside this release.
 
-**Responsible:** Engineering + infrastructure provider. [Evidence and context](../docs/CRYPTO-TOOLS-VERIFICATION.md).
+**Responsible:** Engineering + infrastructure provider. [Evidence and context](../docs/FREE-READINESS.md).
 
 **Steps (3 of 8 recorded as done):**
 
@@ -200,7 +200,7 @@ This is an evidence-based work list, not a certification or legal opinion. “Im
 
 ## Monitoring, backups and incident recovery
 
-**Current:** Audit retention, rate limits, a connection check and an incident procedure exist. There is no tested alert recipient or restore drill.
+**Current:** Manual release and network checks, audit records, rate limits and an incident procedure are available. A synthetic Auth and Firestore backup was restored and verified in a fresh emulator. Cloud alert delivery and disaster recovery in a separate project remain unverified.
 
 **To finish:** Assign monitored support/security contacts, set failure/authorization/billing alerts, test delivery, select backup retention and recovery objectives, and restore into an isolated environment. Connection checks are not continuous monitoring.
 
@@ -235,9 +235,9 @@ This is an evidence-based work list, not a certification or legal opinion. “Im
 
 ## International availability
 
-**Current:** Worldwide access is a future goal, not current eligibility or authorization.
+**Current:** The pilot denies access without an allowed country, a current independent membership review and matching server evidence. Tests used a fictitious country. No real jurisdiction has been enabled.
 
-**To finish:** Approve each country and product separately for local requirements, sanctions, payment/provider coverage, data handling and support. Implement an approved-country policy before expansion; do not promise all countries.
+**To finish:** Review each market and product, approve a policy and verify a trusted country source on the isolated registration service before accepting applicants.
 
 **Responsible:** Business owner + counsel + providers. [Evidence and context](../docs/LEGAL-OPERATING-REVIEW.md).
 
@@ -249,7 +249,7 @@ This is an evidence-based work list, not a certification or legal opinion. “Im
 
 ## Controlled public launch
 
-**Current:** Public customers remain on the waitlist. No launch date, real-funds readiness or flawless operation is claimed.
+**Current:** Local drills paused active sessions, invalidated old sessions on reopening and detected ledger discrepancies. Two recipient balance changes reconciled exactly on an isolated fork. Public signup and real-money transfers remain locked.
 
 **To finish:** After the applicable gates pass, run a small approved pilot with limits, staffed support, recovery/incident procedures, reconciliation, measured reliability and a rollback decision. Obtain explicit owner release approval before removing the waitlist.
 
@@ -259,7 +259,7 @@ This is an evidence-based work list, not a certification or legal opinion. “Im
 
 - [ ] You: Decide the pilot: how many people, which states, and the maximum amounts.
 - [ ] You: Arrange who answers support during the pilot, and how fast.
-- [ ] Engineering: A tested rollback plan and reconciliation reports for the pilot.
-- [ ] You: Give final written approval to remove the waitlist for the pilot group. _(after: Decide the pilot: how many people, which states, and the maximum amounts; Arrange who answers support during the pilot, and how fast; A tested rollback plan and reconciliation reports for the pilot; Production security and independent audit → Independent review completed, issues fixed and retested; U.S. launch permissions and consumer protections → Customer terms, privacy notice and risk disclosures drafted and approved; U.S. launch permissions and consumer protections → Complete the registrations and contracts counsel requires)_
+- [ ] Engineering: Rehearse rollback with another participant and record an end-to-end pilot reconciliation. Local pause, restoration and fork reconciliation tests passed.
+- [ ] You: Give final written approval to remove the waitlist for the pilot group. _(after: Decide the pilot: how many people, which states, and the maximum amounts; Arrange who answers support during the pilot, and how fast; Rehearse rollback with another participant and record an end-to-end pilot reconciliation; Production security and independent audit → Independent review completed, issues fixed and retested; U.S. launch permissions and consumer protections → Customer terms, privacy notice and risk disclosures drafted and approved; U.S. launch permissions and consumer protections → Complete the registrations and contracts counsel requires)_
 
 This file is generated from `wallet-src/launch-checklist.json`; update that source and run `npm run build`. The owner dashboard uses the same checklist.

@@ -1,5 +1,7 @@
 # FYNX Wallet launch readiness
 
+**[December 14, 2026 update](FREE-READINESS.md)** — A disabled customer account pilot passed local isolation and recovery tests. The owner has optional direct network reads. Public registration remains closed.
+
 Status: owner-only testnet workspace. Public visitors remain on the live waitlist. No production-wallet launch or independent certification is claimed.
 
 Operator name supplied by the owner: **FYNX finance world inc.** The intended first market is the United States, with later international expansion only into approved markets. Registration jurisdiction, company number and address have not been supplied or independently verified. No MoonPay partnership or integration is planned.

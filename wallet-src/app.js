@@ -24,7 +24,7 @@ import { checkTransaction, isSettled, STATUS_LABELS as TX_LABELS, waitingItems, 
 import { setMainnetPolicy, mainnetPolicy, canTransact } from './mainnet-policy.js';
 import { reconcile, reconcileReport, STATE_TEXT as RC_STATE, historyRetry, retryText } from './reconcile.js';
 import { REGISTER_KEY, REASONS as RC_REASONS, reasonLabel, cleanRegister, addSubmitted, markKnown, unmark, forNetwork, registerSummary, settledChange, recordOutcome, lastSubmitted, checkedCount, registerReportLines, parseRegisterReport, mergeRegisters, networkName as registerNetwork } from './pilot-register.js';
-import { MAINNET_CAPS, CONFIRM_PHRASE } from '../firebase-wallet/functions/mainnet.js';
+import { readPortfolio, readHistory, readReferencePrices, readServiceStatus } from './public-reads.js';
 import { summarize, perDay, perWeek, trendText, filterRecords, toCSV, summaryText, isTestAddress } from './waitlist-insights.js';
 import { collectDates, datesHeadline, datesText, datesIcs, KINDS as DATE_KINDS } from './owner-dates.js';
 import { todayBrief, briefText, lastSentStatus } from './today-brief.js';
@@ -296,7 +296,8 @@ async function refreshSession() {
   const expected = generation;
   const result = await api({ action: 'session' });
   if (expected !== generation || !auth.currentUser) throw new Error('Your session changed. Sign in again.');
-  session = result; setMainnetPolicy(result.mainnet); renderMainnet(); renderPasskeys(); updateWalletControls();
+  if (session?.wallet?.address !== result.wallet?.address) clearPortfolio();
+  session = result; setMainnetPolicy(null); renderMainnet(); renderPasskeys(); updateWalletControls();
   renderLaunch(); // the emergency plan's dates and next steps depend on the signed-in account
   if (svcAuto && !svcAutoTimer) scheduleServiceAuto();
 }
@@ -730,30 +731,25 @@ $('#ep-download').addEventListener('click', () => {
   saveEmergencySheet(plan); setText('#ep-status', 'Emergency sheet downloaded. Print it and keep it with your offline backup codes.');
 });
 
-// Real-money sending on Base: the owner's own switch and limits, stored by the server after a fresh sign-in.
+// This distribution always keeps Base read-only, regardless of saved settings.
 function renderNetworkNote() {
-  const network = selectedNetwork(), m = mainnetPolicy();
-  setText('#network-note', network.testnet ? 'Test assets have no monetary value. Never send real money to a test network.' : m.enabled ? `Real money. Sending is on, up to ${m.ETH} ETH or ${m.USDC} USDC per transfer. Swaps stay off.` : 'Base is read-only: real-money sending is off. Only you can turn it on, below in Real-money sending.');
-  const option = document.querySelector('#network-choice option[value="8453"]'); if (option) option.textContent = m.enabled ? 'Base · real money, sending on' : 'Base · real balances, read-only';
+  setText('#network-note', selectedNetwork().testnet ? 'Test assets have no monetary value. Never send real money to a test network.' : 'Base is read-only. Real-money transfers and swaps are locked.');
 }
 function renderMainnet() {
-  const m = mainnetPolicy();
-  setText('#mn-state', m.enabled ? `On · up to ${m.ETH} ETH or ${m.USDC} USDC per transfer${m.updatedAt ? ` · since ${new Date(m.updatedAt).toLocaleString()}` : ''}` : 'Off · Base is read-only');
-  $('#mainnet-card').classList.toggle('is-on', m.enabled);
-  if (m.enabled) { if (!$('#mn-eth').value) $('#mn-eth').value = m.ETH; if (!$('#mn-usdc').value) $('#mn-usdc').value = m.USDC; }
-  setText('#mn-on', m.enabled ? 'Save new limits' : 'Turn on with these limits');
-  show('#mn-off', m.enabled); renderNetworkNote(); updateWalletControls(); renderEthUsd();
+  renderNetworkNote(); updateWalletControls(); renderEthUsd();
 }
 // ETH price read from the price service (Portfolio's dollar values or Pilot go / no-go). In this page only: never
-// stored, cleared on sign-out. Used to show what an ETH limit is worth in dollars; it never changes a limit.
+// stored, cleared on sign-out. For indicative dollar estimates only.
 function dollars(n) { return Number(n).toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }); }
 function setEthPrice(data) {
-  const p = cleanPrice({ usd: data?.prices?.ETH?.usd, at: Date.parse(data?.fetchedAt) || Date.now(), source: data?.source });
-  if (p) { ethPrice = p; try { renderFees(); } catch { /* the fee card renders once the page has loaded */ } }
+  const p = cleanPrice({ usd: data?.prices?.ETH?.usd, at: Date.parse(data?.prices?.ETH?.updatedAt), source: data?.source });
+  ethPrice = p;
+  if (p) { try { renderFees(); } catch { /* the fee card renders once the page has loaded */ } }
   return p;
 }
 async function readEthPrice() {
-  const data = await api({ action: 'prices' });
+  const expected = generation, data = await readReferencePrices();
+  if (expected !== generation || !session) throw new Error('Sign in again.');
   const p = setEthPrice(data); if (!p) throw new Error('The price service gave an unreadable answer. Try again in a moment.');
   renderEthUsd(); renderPilotGate();
   return p;
@@ -768,32 +764,14 @@ function renderEthUsd() {
   const fit = limit > 0 ? ` Your pilot limit of US$${limit.toLocaleString('en-US')} is ${ethFor(limit, ethPrice.usd)} ETH.` : '';
   line.textContent = input.value.trim() && n > 0 && Number.isFinite(n) ? `≈ ${dollars(n * ethPrice.usd)} ${at}.${limit > 0 && n * ethPrice.usd > limit ? ' More than your pilot limit.' : ''}${fit}` : `ETH is ${dollars(ethPrice.usd)} (${new Date(ethPrice.at).toLocaleTimeString()}).${fit}`;
 }
-function clearMainnet() { setMainnetPolicy(null); $('#mn-form').reset(); setText('#mn-status', ''); renderMainnet(); }
-async function saveMainnet(request, message) {
-  const result = await api({ action: 'mainnet-settings', ...request });
-  setMainnetPolicy(result.mainnet); connection?.cancelAction(); review = null; show('#transfer-review', false);
-  $('#mn-confirm').value = ''; renderMainnet(); setText('#mn-status', message(result.mainnet));
-}
-$('#mn-form').addEventListener('submit', event => { event.preventDefault(); run($('#mn-on'), async () => {
-  const request = { enabled: true, ETH: $('#mn-eth').value.trim(), USDC: $('#mn-usdc').value.trim(), confirm: $('#mn-confirm').value };
-  if (request.confirm.trim() !== CONFIRM_PHRASE) { setText('#mn-status', `Type ${CONFIRM_PHRASE} to confirm.`); $('#mn-confirm').focus(); return; }
-  try { await saveMainnet(request, m => `Real-money sending is on: up to ${m.ETH} ETH or ${m.USDC} USDC per transfer. Your wallet still asks you to approve each one.`); }
-  catch (error) { if (/Unknown operation/.test(error?.message || '')) { setText('#mn-status', SERVER_UPDATE); return; } throw error; }
-}, '#mn-status'); });
-$('#mn-off').addEventListener('click', event => run(event.currentTarget, () => saveMainnet({ enabled: false }, () => 'Real-money sending is off. Base is read-only again.'), '#mn-status'));
-setText('#mn-caps', `Pilot ceiling: ${MAINNET_CAPS.ETH} ETH and ${MAINNET_CAPS.USDC} USDC per transfer.`);
-// Your services and Portfolio & history: answers from the FYNX server's data providers (keys stay on the server).
+function clearMainnet() { setMainnetPolicy(null); $('#mn-eth').value = ''; renderMainnet(); }
 const notDeployed = error => /Unknown operation/.test(error?.message || '');
 const SERVER_UPDATE = 'Your FYNX server has not been updated with this feature yet. Run the deploy step in the setup guide, then try again.';
-async function serverCall(request, statusId) {
-  try { return await api(request); }
-  catch (error) { if (notDeployed(error)) { setText(statusId, SERVER_UPDATE); return null; } throw error; }
-}
 const SVC_STATES = { working: ['Working', 'ok'], missing: ['Not added yet', 'todo'], invalid: ['Key looks wrong', 'flag'], error: ['Not answering', 'flag'], off: ['Off · your switch', 'todo'], on: ['On', 'ok'] };
 const SVC_HELP = {
   alchemy: 'Add alchemyKey to the FYNX_PROVIDERS secret (setup guide, step 1).',
   coingecko: 'Add coingeckoKey to the FYNX_PROVIDERS secret (setup guide, step 2).',
-  backup: 'The public endpoint is busy or down; Alchemy covers it once added.',
+  backup: 'A backup connection failed. Check again before relying on the results.',
   transak: 'Follow the Transak steps in docs/PROVIDER-SETUP.md (linked from the setup guide).',
   mainnet: '',
 };
@@ -815,8 +793,14 @@ function clearServices() { $('#svc-list').replaceChildren(); setText('#svc-check
 async function servicesCheck(auto) {
   const started = Date.now();
   try {
-    const data = await api({ action: 'services-status' });
-    serviceLog = recordStatus(serviceLog, data, { now: Date.now(), ms: Date.now() - started, auto }); saveServiceLog();
+    const expected = generation;
+    const owner = await api({ action: 'session' });
+    const ms = Date.now() - started;
+    if (expected !== generation || owner?.role !== 'owner') throw new Error('Sign in again.');
+    const data = await readServiceStatus();
+    if (expected !== generation) throw new Error('Sign in again.');
+    data.services.unshift({id:'server',name:'FYNX owner server',state:'working',ms,unlocks:'Verified owner session.'});
+    serviceLog = recordStatus(serviceLog, data, { now: Date.now(), ms, auto }); saveServiceLog();
     return data;
   } catch (error) {
     if (serverDownError(error)) { serviceLog = recordServerDown(serviceLog, { now: Date.now(), auto }); saveServiceLog(); }
@@ -921,17 +905,53 @@ const usd = value => value.toLocaleString(undefined, { style: 'currency', curren
 const amountText = value => { const n = Number(value); return n === 0 ? '0' : n < 0.0001 ? '< 0.0001' : n.toLocaleString(undefined, { maximumFractionDigits: 6 }); };
 let lastPortfolio = null, lastHistory = null, lastReconcile = null;
 const historyAuto = { key: '', attempts: 0, cancelled: false, timer: 0, generation: -1, dueAt: 0 };
+let readController;
 function clearPortfolio() {
+  readController?.abort(); readController = null;
+  $('#pf-consent').checked = false; hideHistory();
+  for (const key of ['#hx-totals','#hx-months','#hx-people','#hx-poison-list']) $(key).replaceChildren();
+  $('#hx-query').value = '';
   lastPortfolio = null; lastHistory = null; lastReconcile = null; clearReconcile();
   $('#pf-rows').replaceChildren(); $('#pf-history-list').replaceChildren(); show('#pf-table', false); show('#pf-total', false); show('#hx-tools', false); historyEditing = '';
   for (const id of ['#pf-total', '#pf-prices', '#pf-status']) setText(id, '');
 }
+function hideHistory() {
+  lastHistory = null; lastReconcile = null; clearReconcile();
+  $('#pf-history-list').replaceChildren(); show('#hx-tools', false);
+  show('#pf-older', false); show('#pf-explorer', false);
+  $('#pf-explorer').removeAttribute('href'); setText('#pf-coverage', '');
+}
+$('#pf-consent').addEventListener('change', () => {
+  if (!$('#pf-consent').checked) clearPortfolio();
+});
+$('#pf-network').addEventListener('change', () => {
+  readController?.abort(); hideHistory(); setText('#pf-status', '');
+});
+async function portfolioRead(checkSession) {
+  const address = session?.wallet?.address;
+  if (!address) throw new Error('Connect and verify your wallet first.');
+  if (!$('#pf-consent').checked) throw new Error('Allow public address checks above to load wallet data.');
+  readController?.abort(); readController = new AbortController();
+  const signal = readController.signal;
+  function current() {
+    checkSession();
+    if (signal.aborted || !$('#pf-consent').checked || session?.wallet?.address !== address) throw new Error('Wallet read cancelled.');
+  }
+  const owner = await api({ action: 'session' });
+  current();
+  if (owner?.role !== 'owner' || owner.wallet?.address !== address) {
+    clearPortfolio(); throw new Error('Your linked wallet changed. Sign in again.');
+  }
+  return { address, current, options: { signal } };
+}
 $('#pf-load').addEventListener('click', event => run(event.currentTarget, async checkSession => {
-  const data = await serverCall({ action: 'portfolio' }, '#pf-status'); checkSession(); if (!data) return;
+  const { address, current, options } = await portfolioRead(checkSession);
+  const [balances, prices] = await Promise.allSettled([readPortfolio(address, options), readReferencePrices(options)]);
+  current();
+  if (balances.status === 'rejected') throw balances.reason;
+  const data = balances.value, priceData = prices.value, priceNote = prices.reason?.message || 'Try again shortly.';
   lastPortfolio = data;
-  let priceData = null, priceNote = '';
-  try { priceData = await api({ action: 'prices' }); if (setEthPrice(priceData)) { renderEthUsd(); renderPilotGate(); } } catch (error) { priceNote = notDeployed(error) ? SERVER_UPDATE : errorMessage(error); }
-  checkSession();
+  setEthPrice(priceData); renderEthUsd(); renderPilotGate();
   const body = $('#pf-rows'); body.replaceChildren(); let total = 0, priced = false;
   for (const row of data.rows) {
     const tr = document.createElement('tr');
@@ -941,7 +961,7 @@ $('#pf-load').addEventListener('click', event => run(event.currentTarget, async 
       let value = 'Test assets · no value';
       if (!row.testnet) {
         if (priceData) { const v = Number(row.eth) * priceData.prices.ETH.usd + Number(row.usdc) * priceData.prices.USDC.usd; total += v; priced = true; value = usd(v); }
-        else value = 'Add prices to see';
+        else value = 'Price unavailable';
       }
       cells.push(['ETH', amountText(row.eth)], ['USDC', amountText(row.usdc)], ['Value (USD)', value]);
     }
@@ -951,17 +971,27 @@ $('#pf-load').addEventListener('click', event => run(event.currentTarget, async 
   show('#pf-table', true);
   setText('#pf-total', priced ? `${usd(total)} on Base (real assets) · ${data.address.slice(0, 6)}…${data.address.slice(-4)}` : `Wallet ${data.address.slice(0, 6)}…${data.address.slice(-4)}`); show('#pf-total', true);
   const p = priceData?.prices;
-  setText('#pf-prices', p ? `Prices from ${priceData.source}, ${new Date(priceData.fetchedAt).toLocaleTimeString()}: ETH ${usd(p.ETH.usd)}${p.ETH.change24h !== null ? ` (${p.ETH.change24h >= 0 ? '+' : ''}${p.ETH.change24h.toFixed(2)}% 24h)` : ''} · USDC ${usd(p.USDC.usd)}. Balances via ${[...new Set(data.rows.filter(r => r.ok).map(r => r.via))].join(' and ') || '—'}.` : `Dollar values are off: ${priceNote}`);
+  setText('#pf-prices', p ? `Indicative prices from ${priceData.source}. ETH ${usd(p.ETH.usd)} at ${new Date(p.ETH.updatedAt).toLocaleString()} · USDC ${usd(p.USDC.usd)} at ${new Date(p.USDC.updatedAt).toLocaleString()}. Balances via ${[...new Set(data.rows.filter(r => r.ok).map(r => r.via))].join(' and ') || '—'}.` : `Dollar values unavailable. ${priceNote}`);
   setText('#pf-status', `Checked ${new Date(data.checkedAt).toLocaleTimeString()}.`);
   renderReconcile();
 }, '#pf-status'));
 $('#pf-history').addEventListener('click', event => run(event.currentTarget, async checkSession => {
   historyAuto.attempts = 0; historyAuto.cancelled = false; await loadHistory(Number($('#pf-network').value), checkSession);
 }, '#pf-status'));
-async function loadHistory(chainId, checkSession, auto = false) {
-  const data = await serverCall({ action: 'history', chainId }, '#pf-status'); checkSession(); if (!data) return false;
+$('#pf-older').addEventListener('click', event => run(event.currentTarget, async checkSession => {
+  if (lastHistory?.cursor) await loadHistory(lastHistory.chainId, checkSession, false, lastHistory);
+}, '#pf-status'));
+async function loadHistory(chainId, checkSession, auto = false, previous = null) {
+  const { address, current, options } = await portfolioRead(checkSession);
+  const data = await readHistory(chainId, address, previous, options);
+  current();
+  if (chainId !== Number($('#pf-network').value)) return false;
   lastHistory = data; renderHistory();
-  setText('#pf-status', `${auto ? 'History loaded again automatically: ' : ''}${data.items.length} transfer${data.items.length === 1 ? '' : 's'} on ${data.network}${data.more ? ' (newest 100 shown)' : ''}.`);
+  setText('#pf-coverage', data.coverage);
+  show('#pf-older', !!data.cursor);
+  $('#pf-explorer').href = data.explorer + '/address/' + address;
+  show('#pf-explorer', true);
+  setText('#pf-status', `${auto ? 'History refreshed. ' : ''}${data.items.length} transfer${data.items.length === 1 ? '' : 's'} loaded on ${data.network}.`);
   renderReconcile();
   return true;
 }
@@ -981,7 +1011,7 @@ function renderHistory() {
   show('#hx-tools', all.length > 0);
   const suspects = poisoningSuspects(all, recipientContext()), flagged = suspectSet(suspects);
   renderPoisoning(suspects, data);
-  if (!all.length) list.append(el('li', 'pf-empty', `No ETH or USDC transfers on ${data.network} for this wallet yet.`));
+  if (!all.length) list.append(el('li', 'pf-empty', `No matching transfers in this part of the ${data.network} history.`));
   else if (!shown.length) list.append(el('li', 'pf-empty', 'No transfers match these filters.'));
   for (const item of shown) {
     const suspect = item.direction === 'in' && flagged.has(String(item.other || '').toLowerCase());
@@ -992,7 +1022,7 @@ function renderHistory() {
     li.append(el('span', 'pf-dir', item.direction === 'in' ? '↓' : '↑'), main, link); li.firstChild.setAttribute('aria-hidden', 'true'); list.append(li);
   }
   if (!all.length) return;
-  setText('#hx-count', `${isFiltered(filter) ? `Showing ${shown.length} of ${all.length}` : `${all.length}`} transfer${all.length === 1 && !isFiltered(filter) ? '' : 's'} on ${data.network}${data.more ? ' · the newest 100 are loaded, older ones are not counted' : ''}.`);
+  setText('#hx-count', `${isFiltered(filter) ? `Showing ${shown.length} of ${all.length}` : `${all.length}`} transfer${all.length === 1 && !isFiltered(filter) ? '' : 's'} on ${data.network}${data.more ? ' · totals cover only the activity loaded here' : ''}.`);
   const body = $('#hx-totals'); body.replaceChildren();
   const rows = historyTotals(shown);
   if (!rows.length) { const tr = el('tr'), td = el('td', '', 'Nothing to add up.'); td.colSpan = 4; tr.append(td); body.append(tr); }
@@ -1416,7 +1446,7 @@ function renderReconcileLists(result) {
 function renderReconcile() {
   if (!lastHistory) return;
   const balances = lastPortfolio?.rows?.find(r => r.chainId === lastHistory.chainId) || null;
-  const result = lastReconcile = reconcile({ history: lastHistory, journal: [...journal.values()], balances, wallet: lastPortfolio?.address || null, policy: mainnetPolicy(), known: forNetwork(pilotRegister, lastHistory.chainId) });
+  const result = lastReconcile = reconcile({ history: lastHistory, journal: [...journal.values()], balances, wallet: lastHistory.address || lastPortfolio?.address || null, policy: mainnetPolicy(), known: forNetwork(pilotRegister, lastHistory.chainId) });
   const state = $('#rc-state'); state.className = `rc-state is-${result.state}`; state.textContent = `${result.network} · ${RC_STATE[result.state]}`;
   const body = $('#rc-rows'); body.replaceChildren();
   for (const token of ['ETH', 'USDC']) {
@@ -1548,14 +1578,14 @@ $('#sign-message').addEventListener('click', event => run(event.currentTarget, a
   const result = await api({ action: 'wallet-verify', id: currentChallenge.id, signature });
   if (expected !== generation || currentConnection !== connection) throw new Error('Session changed. Connect again.');
   await connection.assertCurrent();
-  verifiedAddress = result.wallet.address; session.wallet = result.wallet;
+  clearPortfolio(); verifiedAddress = result.wallet.address; session.wallet = result.wallet;
   setText('#wallet-proof', 'Ownership verified by FYNX.'); setText('#receive-address', verifiedAddress);
   show('#signing-review', false); challenge = null;
   await refreshBalances(checkSession); await renderReceive();
   setText('#workspace-status', 'Wallet signature verified and saved.');
 }));
 $('#cancel-sign').addEventListener('click', () => { challenge = null; show('#signing-review', false); });
-$('#unlink-wallet').addEventListener('click', event => run(event.currentTarget, async () => { await api({ action: 'wallet-unlink' }); session.wallet = null; connection?.close(); connection = null; clearWallet(); setText('#workspace-status', 'Wallet unlinked. Your wallet keys and assets remain in your wallet.'); }));
+$('#unlink-wallet').addEventListener('click', event => run(event.currentTarget, async () => { await api({ action: 'wallet-unlink' }); session.wallet = null; clearPortfolio(); connection?.close(); connection = null; clearWallet(); setText('#workspace-status', 'Wallet unlinked. Your wallet keys and assets remain in your wallet.'); }));
 $('#refresh-balance').addEventListener('click', event => run(event.currentTarget, refreshBalances));
 $('#copy-address').addEventListener('click', event => run(event.currentTarget, async () => { await connection.assertCurrent(); await navigator.clipboard.writeText(verifiedAddress); setText('#workspace-status', `Address copied. Use ${connection.network.name} only.`); }));
 $('#send-form').addEventListener('submit', event => { event.preventDefault(); run($('#review-transfer'), async checkSession => {

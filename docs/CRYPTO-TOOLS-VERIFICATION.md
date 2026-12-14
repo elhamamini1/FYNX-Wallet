@@ -1,5 +1,7 @@
 # Crypto tools verification — 2026-10-20
 
+**[December 14, 2026 update](FREE-READINESS.md)** — The dated results below are historical. A new local fork run reconciled ETH and USDC transfers and verified swaps in both directions.
+
 Scope: owner-only functionality in EA-LA/FYNX-Wallet. Public visitors remain on the waitlist. Base mainnet supports reads/quotes only; transaction preparation and submission reject mainnet. The existing dashboard continues to show clearly labeled simulated balances and trades. Real controls are in **Crypto tools**.
 
 ## Implemented and tested

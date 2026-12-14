@@ -1,5 +1,7 @@
 # Backup and restore test (Operations gate)
 
+**[December 14, 2026 update](FREE-READINESS.md)** — The local synthetic restore passed. The separate cloud project exercise is still open.
+
 This guide covers two launch steps in **Monitoring, backups and incident recovery**:
 
 - **You:** choose how long backups are kept and how quickly the service must be back after an outage (Launch readiness → *Decisions only you can make* → *Backups and recovery time*).

@@ -20,8 +20,10 @@ const MIN = 60000, HOUR = 3600000, DAY = 86400000;
 // Services whose answers can be measured. Transak and real-money sending are settings, not uptime.
 export const SERVICES = Object.freeze([
   { id: 'server', name: 'FYNX owner server', role: 'Everything in this workspace goes through it.', network: true },
+  { id: 'primary', name: 'Primary network connections', role: 'Public balance and network reads.', network: true },
+  { id: 'chainlink', name: 'Chainlink prices', role: 'Indicative USD prices on Base.', network: false },
   { id: 'alchemy', name: 'Alchemy (network + full history)', role: 'Balances, sending checks and transaction history.', network: true },
-  { id: 'backup', name: 'Public network backup', role: 'Used when Alchemy is missing or down.', network: true },
+  { id: 'backup', name: 'Public network backup', role: 'Used when a primary network read fails.', network: true },
   { id: 'coingecko', name: 'CoinGecko (prices)', role: 'Dollar values only; transfers work without it.', network: false },
 ]);
 const IDS = new Set(SERVICES.map(s => s.id));

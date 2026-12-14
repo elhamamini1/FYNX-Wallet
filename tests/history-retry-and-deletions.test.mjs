@@ -40,7 +40,7 @@ test('history re-load: the workspace reloads read-only, pauses while hidden or b
   const owner = readFileSync(new URL('../owner.html', import.meta.url), 'utf8');
   assert.match(owner, /id="rc-auto"[^>]*hidden/); assert.match(owner, /id="rc-auto-cancel"/); assert.match(owner, /id="rc-auto-text"[^>]*role="status"/);
   const block = app.slice(app.indexOf('const historyAuto'), app.indexOf("$('#rc-auto-cancel')"));
-  assert.ok(app.includes("serverCall({ action: 'history', chainId }"), 'the re-load is the same read-only history call');
+  assert.ok(app.includes("readHistory(chainId, address, previous, options)"), 'the re-load is the same read-only history call');
   assert.match(app, /function planHistoryAuto[\s\S]*document\.hidden[\s\S]*if \(busy\)/);
   assert.match(app, /expected !== generation \|\| !lastHistory/);
   assert.match(app, /function clearReconcile\(\) \{ stopHistoryAuto\(\);/);

@@ -32,7 +32,7 @@ export const SECTIONS = {
     { id: 'txcheck', label: 'Transaction check', target: '#txcheck-card' },
     { id: 'track', label: 'Track', target: '#track-card' },
     { id: 'fiat', label: 'Buy & sell', target: '#fiat-card' },
-    { id: 'mainnet', label: 'Real-money switch', target: '#mainnet-card' },
+    { id: 'mainnet', label: 'Base · read-only', target: '#mainnet-card' },
     { id: 'portfolio', label: 'Portfolio & history', target: '#portfolio-card' },
   ],
   security: [
