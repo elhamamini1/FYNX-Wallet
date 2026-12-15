@@ -111,19 +111,19 @@ test('account-security launch tests come from the identity gate and share Launch
   assert.ok(empty.total >= 5);
   assert.equal(empty.done, yours.filter(s => s.done).length);
   assert.ok(empty.steps.every(s => s.key.startsWith('identity/')));
-  const records = { 'identity/google-desktop': { result: 'pass', note: 'Chrome 131' }, 'identity/idle': { result: 'fail', note: '' }, 'identity/passkey-phone': { result: 'skip' }, 'signing/send-eth': { result: 'pass' } };
+  const records = { 'identity/google-desktop': { result: 'pass', note: 'Chrome 131' }, 'identity/passkey-signin': { result: 'fail', note: '' }, 'identity/passkey-phone': { result: 'skip' }, 'signing/send-eth': { result: 'pass' } };
   const r = identityTests(plan, records);
   assert.equal(r.done, empty.done + 2, 'passed and not-applicable count as recorded');
   assert.equal(r.failed, 1);
   const google = r.steps.find(s => s.key === 'identity/google-desktop');
   assert.equal(google.state, 'done'); assert.equal(google.result, 'pass'); assert.equal(google.note, 'Chrome 131');
-  assert.equal(r.steps.find(s => s.key === 'identity/idle').state, 'failed');
+  assert.equal(r.steps.find(s => s.key === 'identity/passkey-signin').state, 'failed');
   assert.deepEqual(identityTests({ items: [] }, {}), { gate: null, steps: [], total: 0, done: 0, failed: 0 });
 });
 
 test('the checkup summary adds launch-test counts without step notes', () => {
   const result = checkup({ emailVerified: true, providers: ['google.com'], passkeys: [] });
-  const tests = identityTests(plan, { 'identity/google-desktop': { result: 'pass', note: 'secret note text' }, 'identity/idle': { result: 'fail' } });
+  const tests = identityTests(plan, { 'identity/google-desktop': { result: 'pass', note: 'secret note text' }, 'identity/passkey-signin': { result: 'fail' } });
   const text = summaryText({ result, methods: ['Google'], passkeys: [], tests, now });
   assert.match(text, new RegExp(`Account-security launch tests: ${tests.done} of ${tests.total} recorded, 1 failed\\.`));
   assert.doesNotMatch(text, /secret note text/);

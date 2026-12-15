@@ -64,7 +64,7 @@ test('progress counts passed and not-applicable as done, failed separately', () 
   const gate = plan.items.find(g => g.id === 'identity');
   const base = gateProgress(gate, {});
   assert.equal(base.done, gate.steps.filter(s => s.done).length);
-  const mine = gate.steps.filter(s => s.by === 'you');
+  const mine = gate.steps.filter(s => s.by === 'you' && !s.done);
   const rec = { [stepKey('identity', mine[0].id)]: { result: 'pass' }, [stepKey('identity', mine[1].id)]: { result: 'skip' }, [stepKey('identity', mine[2].id)]: { result: 'fail' }, [stepKey('identity', mine[3].id)]: { note: 'started' } };
   assert.equal(stepState(gate, mine[0], rec), 'done');
   assert.equal(stepState(gate, mine[2], rec), 'failed');

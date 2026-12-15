@@ -55,20 +55,6 @@ export const DECISIONS = [
     check: a => a.primary && a.backup && a.primary.toLowerCase() === a.backup.toLowerCase() ? 'The backup should be a different person.' : '',
   },
   {
-    gate: 'operations', step: 'alert-dest', title: 'Where alerts go',
-    why: 'Google Cloud can warn you about errors, sign-in failures and unusual billing. An alert only helps if it reaches someone who will see it quickly.',
-    fields: [
-      { id: 'channel', type: 'choice', label: 'Send alerts by', required: true, options: [
-        opt('email', 'Email only', 'Easy, but slow to notice at night.'),
-        opt('sms', 'Text message (SMS) to a phone'),
-        opt('app', 'Google Cloud mobile app notification'),
-        opt('email-sms', 'Email and text message', 'Recommended: one record you can search, one that wakes you up.'),
-      ] },
-      { id: 'who', type: 'text', label: 'Who receives them (name or role)', placeholder: 'for example owner + backup person', required: true },
-    ],
-    unlocks: { any: 'Engineering sets up the alerts in Google Cloud and sends you a test alert.' },
-  },
-  {
     gate: 'operations', step: 'backup', title: 'Backups and recovery time',
     why: 'Two promises to decide: how much recent data you could afford to lose, and how long the service may be down after an outage. Shorter means more cost and work.',
     fields: [

@@ -20,7 +20,7 @@ export function cleanTransfer(item) {
   if (units === null) return null;
   const from = ADDRESS.test(item.from || '') ? item.from : null, to = ADDRESS.test(item.to || '') ? item.to : null;
   const time = typeof item.time === 'string' && !Number.isNaN(Date.parse(item.time)) ? new Date(item.time).toISOString() : null;
-  return { hash: item.hash.toLowerCase(), direction: item.direction, token: item.token, units, amount: fromUnits(units, DECIMALS[item.token]), from, to, other: item.direction === 'in' ? from : to, block: Number.isSafeInteger(item.block) ? item.block : null, time };
+  return { ...(item.internal===true ? {internal:true}:{}), hash: item.hash.toLowerCase(), direction: item.direction, token: item.token, units, amount: fromUnits(units, DECIMALS[item.token]), from, to, other: item.direction === 'in' ? from : to, block: Number.isSafeInteger(item.block) ? item.block : null, time };
 }
 export const cleanTransfers = items => (Array.isArray(items) ? items : []).map(cleanTransfer).filter(Boolean);
 

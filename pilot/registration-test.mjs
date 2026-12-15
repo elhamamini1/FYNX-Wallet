@@ -1,0 +1,80 @@
+import {createServer} from 'node:http';
+import {once} from 'node:events';
+import {generateKeyPairSync,sign,randomBytes} from 'node:crypto';
+import {createRequire} from 'node:module';
+import assert from 'node:assert/strict';
+import {registrationHandler} from './registration.mjs';
+import {memberKey} from './accounts.mjs';
+import {hash} from '../firebase-wallet/functions/core.js';
+const require=createRequire(new URL('../firebase-wallet/functions/package.json',import.meta.url));
+const {initializeApp,deleteApp}=require('firebase-admin/app');
+const {getFirestore,Timestamp}=require('firebase-admin/firestore');
+const {getAuth}=require('firebase-admin/auth');
+const projectId='demo-fynx-wallet';
+assert.equal(process.env.GCLOUD_PROJECT,projectId);
+assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:18089');
+assert.equal(process.env.FIREBASE_AUTH_EMULATOR_HOST,'127.0.0.1:19099');
+const app=initializeApp({projectId}),db=getFirestore(app),auth=getAuth(app);
+const origin='https://wallet-test.example.com',appId='test-registration';
+const {privateKey,publicKey:authority}=generateKeyPairSync('ed25519');
+const appFixture=randomBytes(32).toString('hex');
+const appCheck={verifyToken:async t=>{if(t!==appFixture)throw Error();return {appId}}};
+const opts={origin,appId,db,auth,appCheck,authority};
+const server=createServer(registrationHandler({...opts,enabled:true}));
+server.listen(0,'127.0.0.1');await once(server,'listening');
+const url='http://127.0.0.1:'+server.address().port+'/pilot';
+const gate=db.doc('pilotPolicy/access');
+const account=async uid=>{
+  const email=uid+'@example.com',password=randomBytes(32).toString('hex');
+  await auth.createUser({uid,email,password,emailVerified:true});
+  const response=await fetch('http://127.0.0.1:19099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password,returnSecureToken:true})});
+  assert.equal(response.status,200);
+  return 'Bearer '+(await response.json()).idToken;
+};
+function post(authorization,data,extras={},override={}){
+  const body=JSON.stringify(data),now=Date.now();
+  const payload=Buffer.from(JSON.stringify({aud:appId,origin,credential:hash(authorization),request:hash(body),country:'ZZ',issuedAt:now,until:now+30000,nonce:randomBytes(24).toString('hex'),...extras}));
+  const receipt=payload.toString('base64url')+'.'+sign(null,payload,privateKey).toString('base64url');
+  return {method:'POST',body,headers:{authorization,origin,'Content-Type':'application/json','X-Firebase-AppCheck':appFixture,'X-Wallet-Eligibility':receipt,...override}};
+}
+async function expect(request,code){
+  const res=await fetch(url,request);assert.equal(res.status,code);
+  assert.equal(res.headers.get('cache-control'),'no-store');
+  const data=await res.json();
+  if(code!==200)assert.deepEqual(data,{error:'Registration unavailable.'});
+  return data;
+}
+try{
+  const a=await account('registration-one'),b=await account('registration-two');
+  const open={action:'open'},request=()=>post(a,open);
+  await gate.create({open:true,epoch:1,countries:['ZZ'],memberLimit:1,enrolled:0});
+  const until=Timestamp.fromMillis(Date.now()+3600000);
+  await db.doc('pilotMembers/'+memberKey('registration-one')).create({active:true,epoch:1,until,verifiedCountry:'ZZ',reviewUntil:until});
+  await expect(post(a,open,{}, {origin:'https://wrong.example.com'}),403);
+  await expect(post(a,open,{}, {'X-Firebase-AppCheck':'invalid'}),403);
+  await expect(post(a,open,{}, {'X-Wallet-Eligibility':'unverified','X-Forwarded-For':'127.0.0.2','CF-IPCountry':'ZZ'}),403);
+  await expect(post(a,open,{country:'XX'}),403);
+  await expect(post(a,open,{until:Date.now()-1}),403);
+  await expect(post(a,open,{credential:hash(b)}),403);
+  await expect(post(a,open,{request:hash('different')}),403);
+  await expect(post(a,{action:'open',country:'ZZ'}),400);
+  await expect(post(b,open),403);
+  await expect(post(a,{action:'open',payload:'x'.repeat(2000)}),413);
+  assert.equal((await db.collection('pilotProfiles').get()).size,0);
+  console.log('PASS isolated HTTP ingress, origins, app fixture, eligibility signature, expiry, binding, size, verification and country denials');
+  const proof=request();
+  const {session}=await expect(proof,200);assert.match(session,/^[0-9a-f]{64}$/);
+  await expect(proof,403);await expect(post(b,{action:'profile',session}),403);
+  await expect(post(a,{action:'profile',session}),200);
+  await gate.update({countries:[]});await expect(post(a,{action:'profile',session}),403);
+  await gate.update({countries:['ZZ']});
+  await expect(post(a,{action:'signout',session}),200);
+  await expect(post(a,{action:'profile',session}),401);
+  await expect(request(),401);
+  assert.equal((await gate.get()).data().enrolled,1);
+  console.log('PASS sign-in, one-time admission, invitation, profile, cross-account, withdrawal, revocation and stale-session checks');
+  server.removeAllListeners('request');server.on('request',registrationHandler({...opts,enabled:true,maxAttempts:1}));
+  await expect(post(a,open,{}, {'X-Forwarded-For':'192.0.2.10'}),429);
+  server.removeAllListeners('request');server.on('request',registrationHandler(opts));await expect(request(),404);
+  console.log('PASS throttling and disabled-by-default registration');
+}finally{server.closeAllConnections();server.close();await db.terminate();await deleteApp(app);}

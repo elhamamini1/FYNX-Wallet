@@ -58,9 +58,9 @@
       "title": "Account login and recovery",
       "status": "device-testing",
       "responsibility": "Owner + engineering",
-      "current": "Google, email/password and passkeys are implemented for the verified owner. Virtual passkey and authorization tests passed. Sign in with Google or email to enroll passkeys on the new domain.",
-      "next": "Test Google, email recovery, passkey creation/sign-in/removal, and browser attestation on actual supported devices. Account recovery does not recover wallet funds.",
-      "evidence": "docs/VERIFICATION.md",
+      "current": "The owner interface passed Chrome inactivity, virtual passkey enrollment, login, removal and emulator email recovery tests. A second test identity was denied. Live Google, recovery email and personal-device credentials still need testing.",
+      "next": "Use Google or email to enroll on the FYNX domain. Check personal desktop and phone sign-in, reset and removal. Account recovery cannot recover wallet funds.",
+      "evidence": "docs/ENGINEERING-ACCEPTANCE.md",
       "steps": [
         {
           "id": "virtual",
@@ -129,9 +129,10 @@
         {
           "id": "idle",
           "by": "you",
-          "text": "Leave the workspace untouched for 15 minutes and confirm it signs you out.",
-          "done": false,
-          "minutes": 16
+          "text": "Confirmed automatic sign-out and private data removal after 15 minutes of inactivity with a Chrome test account.",
+          "done": true,
+          "minutes": 16,
+          "doneOn": "2026-12-14"
         },
         {
           "id": "other-account",
@@ -148,11 +149,11 @@
     {
       "id": "public-accounts",
       "title": "Separate accounts for every customer",
-      "status": "not-started",
+      "status": "blocked",
       "responsibility": "Engineering",
-      "current": "The live service admits only the owner. An isolated, disabled customer pilot now has per-user profiles, wallet ownership, verified invitations, revocation, enrollment controls and cross-account tests. The pilot passed in Firebase emulators.",
-      "next": "Deploy to isolated staging with a verified app entry point, signup abuse protection and trusted eligibility data. Repeat cross-account tests on that setup before inviting anyone.",
-      "evidence": "docs/FREE-READINESS.md",
+      "current": "The live service admits only the owner. Isolated invitation, signed eligibility, replay protection, profile isolation, revocation and rate limits passed with test accounts over HTTP.",
+      "next": "Keep registration closed. Validate the real attestation and eligibility services together on the dedicated backend, then repeat isolation and abuse tests before any invitation.",
+      "evidence": "docs/ENGINEERING-ACCEPTANCE.md",
       "steps": [
         {
           "id": "profiles",
@@ -174,8 +175,9 @@
         {
           "id": "abuse",
           "by": "engineering",
-          "text": "Apply the tested session and rate controls to an isolated registration service. Verify public signup protection and abuse handling end to end.",
-          "done": false
+          "text": "Tested an isolated registration service end to end with invite limits, revocation, one-time admission and throttling in Firebase emulators.",
+          "done": true,
+          "doneOn": "2026-12-14"
         },
         {
           "id": "approve-open",
@@ -241,9 +243,9 @@
       "title": "Send, receive and signing",
       "status": "device-testing",
       "responsibility": "Owner + engineering",
-      "current": "ETH and canonical USDC test transfers have address/network/fee review, token simulation, bounded amounts, one-use approval and receipt lookup. Receive QR codes include the chain and asset. Real contracts executed successfully in an isolated Base Sepolia fork.",
+      "current": "ETH and canonical USDC test transfers have address/network/fee review, token simulation, bounded amounts, one-use approval and receipt lookup. Receive QR codes include the chain and asset. Real contracts executed successfully in an isolated Base Sepolia fork. The owner UI also passed rejection, QR decoding and mainnet lock checks with an isolated provider.",
       "next": "Record physical-wallet approval/rejection, public testnet transfers and independent recipient balances. Test recovery and supported browsers/devices. Mainnet signing remains disabled.",
-      "evidence": "docs/CRYPTO-TOOLS-VERIFICATION.md",
+      "evidence": "docs/ENGINEERING-ACCEPTANCE.md",
       "steps": [
         {
           "id": "fork",
@@ -366,13 +368,14 @@
         {
           "id": "mainnet-check",
           "by": "you",
-          "text": "Switch to Base mainnet and confirm sending and swapping stay disabled.",
-          "done": false,
+          "text": "Verified the connected owner interface locks transfers, swaps and allowance changes on Base mainnet with a test wallet provider.",
+          "done": true,
           "tab": "wallet",
           "minutes": 3,
           "needs": [
             "test-wallet"
-          ]
+          ],
+          "doneOn": "2026-12-14"
         }
       ]
     },
@@ -381,9 +384,9 @@
       "title": "Live assets, balances and transaction history",
       "status": "device-testing",
       "responsibility": "Engineering + infrastructure provider",
-      "current": "The owner can opt into read-only ETH and USDC balance checks with fallback connections on three networks. Chainlink supplies reference prices. History covers indexed direct ETH and USDC on two testnets and recent USDC logs on Base. Tracking supports replacements and confirmations. The separate dashboard uses sample balances.",
-      "next": "Confirm acceptable data rights, complete indexed history and provider reliability under production load. Compare balances and receipts on real devices. Bitcoin and Solana remain outside this release.",
-      "evidence": "docs/FREE-READINESS.md",
+      "current": "Owner-approved read-only ETH and USDC checks have live backups on three networks. Chainlink provides reference prices. Both test networks include paginated transfers, internal ETH and reported fees. Base has USDC windows only. The dashboard illustration uses samples.",
+      "next": "Verify indexed Base history, data rights and reliability under public load. Compare your own test transfers and balances on real devices. Bitcoin and Solana remain outside this release.",
+      "evidence": "docs/ENGINEERING-ACCEPTANCE.md",
       "steps": [
         {
           "id": "live",
@@ -427,14 +430,15 @@
         {
           "id": "history",
           "by": "engineering",
-          "text": "Complete transaction history from an indexing provider.",
+          "text": "Finish indexed Base ETH, USDC and fees and verify coverage and provider capacity for public use. Both test networks already have paginated history.",
           "done": false
         },
         {
           "id": "rpc",
           "by": "engineering",
-          "text": "Production network connection with a backup provider if the first fails.",
-          "done": false
+          "text": "Verified live backup connections for read-only owner balances across all three networks and price feeds on Base. Public capacity still needs approval.",
+          "done": true,
+          "doneOn": "2026-12-14"
         },
         {
           "id": "replace",
@@ -643,9 +647,9 @@
       "title": "Production security and independent audit",
       "status": "external-dependency",
       "responsibility": "Owner + engineering + independent reviewer",
-      "current": "Owner authorization, App Check, challenge replay protection, dependency checks and an internal review are in place. The www.fynxfinanceworld.com origin and Firebase project are shared with other applications.",
-      "next": "Choose a dedicated production origin/backend boundary, configure response headers and secrets/IAM, retest App Check on normal browsers, and commission an independent signing/auth review with fixes and retesting.",
-      "evidence": "security_best_practices_report.md",
+      "current": "A separate no-billing QA project enforces deny-all client data rules and response headers. App Check passed in Chrome and WebKit there. The live owner site still shares the FYNX origin and Firebase project.",
+      "next": "Choose the production origin and backend, isolate permissions and secrets, repeat browser checks and obtain an independent review and retest.",
+      "evidence": "docs/ENGINEERING-ACCEPTANCE.md",
       "steps": [
         {
           "id": "internal",
@@ -663,7 +667,7 @@
         {
           "id": "headers",
           "by": "engineering",
-          "text": "Security headers, secrets and access permissions on that dedicated setup; retest App Check in normal browsers.",
+          "text": "Apply the tested QA headers, isolated permissions and App Check to the approved production system. Verify production secrets, access and real browsers there.",
           "after": [
             "production-security/domain"
           ],
@@ -712,9 +716,10 @@
         {
           "id": "check-run",
           "by": "you",
-          "text": "Open the GitHub Actions page and confirm the latest “Verify and publish FYNX Finance World Wallet” run is green.",
-          "done": false,
-          "minutes": 2
+          "text": "Verified the Wallet publishing workflow passed on GitHub Actions for the December 14 readiness release.",
+          "done": true,
+          "minutes": 2,
+          "doneOn": "2026-12-14"
         }
       ]
     },
@@ -723,9 +728,9 @@
       "title": "Monitoring, backups and incident recovery",
       "status": "external-dependency",
       "responsibility": "Owner + engineering",
-      "current": "Manual release and network checks, audit records, rate limits and an incident procedure are available. A synthetic Auth and Firestore backup was restored and verified in a fresh emulator. Cloud alert delivery and disaster recovery in a separate project remain unverified.",
-      "next": "Assign monitored support/security contacts, set failure/authorization/billing alerts, test delivery, select backup retention and recovery objectives, and restore into an isolated environment. Connection checks are not continuous monitoring.",
-      "evidence": "docs/OPERATIONS.md",
+      "current": "Three Cloud Monitoring policies and one shared-project budget notification target the chosen email channel. One test log matched the failure policy. Inbox delivery is unconfirmed. An encrypted synthetic backup restored 29 documents into a separate QA project.",
+      "next": "Confirm the test email, assign support and backup readers, choose recovery objectives and run the team exercise. Production backups and Auth recovery still need verification.",
+      "evidence": "docs/ENGINEERING-ACCEPTANCE.md",
       "steps": [
         {
           "id": "procedure",
@@ -743,13 +748,14 @@
         {
           "id": "alert-dest",
           "by": "you",
-          "text": "Choose where alerts go (email or phone) for failures, sign-in problems and billing.",
-          "done": false
+          "text": "Chose the FYNX team email inbox for service, access and billing alerts.",
+          "done": true,
+          "doneOn": "2026-12-14"
         },
         {
           "id": "alerts",
           "by": "engineering",
-          "text": "Set up those alerts in Google Cloud and send a test alert.",
+          "text": "Verify delivery of the single service test alert in the FYNX team inbox. Three log alerts and a project budget notification are configured. Check the existing event before considering another test.",
           "after": [
             "operations/alert-dest"
           ],
@@ -758,17 +764,18 @@
         {
           "id": "backup",
           "by": "you",
-          "text": "Choose how long backups are kept and how quickly the service must be restored after an outage.",
+          "text": "Choose retention, maximum data loss and recovery time for production. Validate the selected recovery system with a timed restore before launch.",
           "done": false
         },
         {
           "id": "restore",
           "by": "engineering",
-          "text": "Restore a backup into a separate test project and record the result.",
+          "text": "Restored an encrypted synthetic pilot backup into a separate Firebase project and verified every record with enrollment closed.",
           "after": [
             "operations/backup"
           ],
-          "done": false
+          "done": true,
+          "doneOn": "2026-12-14"
         },
         {
           "id": "drill",
@@ -848,9 +855,9 @@
       "title": "International availability",
       "status": "external-dependency",
       "responsibility": "Business owner + counsel + providers",
-      "current": "The pilot denies access without an allowed country, a current independent membership review and matching server evidence. Tests used a fictitious country. No real jurisdiction has been enabled.",
+      "current": "The isolated service requires matching reviewed membership and a fresh signed jurisdiction receipt bound to each request. An empty policy, mismatches and expired evidence block access. Only a synthetic region was tested.",
       "next": "Review each market and product, approve a policy and verify a trusted country source on the isolated registration service before accepting applicants.",
-      "evidence": "docs/LEGAL-OPERATING-REVIEW.md",
+      "evidence": "docs/ENGINEERING-ACCEPTANCE.md",
       "steps": [
         {
           "id": "first-country",
@@ -871,7 +878,7 @@
         {
           "id": "country-policy",
           "by": "engineering",
-          "text": "An approved-country list that blocks sign-up from anywhere not approved.",
+          "text": "Connect signed eligibility to an approved jurisdiction source and apply the reviewed country list. The test service currently denies all real countries.",
           "after": [
             "international/country-review"
           ],

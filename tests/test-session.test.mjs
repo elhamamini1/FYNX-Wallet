@@ -57,9 +57,9 @@ test('planSession keeps the checklist order inside the session and fits the time
 });
 
 test('planSession puts failed tests first and skips recorded ones', () => {
-  const records = { 'identity/google-desktop': { result: 'pass', note: '', at: 1 }, 'releases/check-run': { result: 'fail', note: '', at: 2 } };
+  const records = { 'identity/google-desktop': { result: 'pass', note: '', at: 1 }, 'identity/passkey-add': { result: 'fail', note: '', at: 2 } };
   const p = planSession(plan, records, { minutes: 15, have: [] });
-  assert.equal(p.steps[0].key, 'releases/check-run');
+  assert.equal(p.steps[0].key, 'identity/passkey-add');
   assert.equal(p.steps[0].retest, true);
   assert.ok(!p.steps.some(s => s.key === 'identity/google-desktop'));
 });
@@ -88,15 +88,15 @@ test('a dependency left out for time keeps its dependants out too', () => {
 });
 
 test('session progress counts results saved after the start only, and finds the current test', () => {
-  const records = { 'releases/check-run': { result: 'fail', note: '', at: 50 } };
+  const records = { 'identity/passkey-add': { result: 'fail', note: '', at: 50 } };
   const planned = planSession(plan, records, { minutes: 15 });
   const s = startSession(planned, { minutes: 15, have: [], now: 100 });
-  assert.equal(s.keys[0], 'releases/check-run');
+  assert.equal(s.keys[0], 'identity/passkey-add');
   let p = sessionProgress(s, plan, records);
   assert.equal(p.recorded, 0);
-  assert.equal(p.current.key, 'releases/check-run');
+  assert.equal(p.current.key, 'identity/passkey-add');
   assert.equal(p.minutesLeft, planned.total);
-  const r2 = { ...records, 'releases/check-run': { result: 'pass', note: '', at: 150 }, [s.keys[1]]: { result: 'fail', note: 'n', at: 160 } };
+  const r2 = { ...records, 'identity/passkey-add': { result: 'pass', note: '', at: 150 }, [s.keys[1]]: { result: 'fail', note: 'n', at: 160 } };
   p = sessionProgress(s, plan, r2);
   assert.equal(p.recorded, 2); assert.equal(p.passed, 1); assert.equal(p.failed, 1);
   assert.equal(p.current.key, s.keys[2] || undefined);

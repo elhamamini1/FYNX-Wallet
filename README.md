@@ -16,6 +16,8 @@ The intended market is the U.S. first, followed by separately approved internati
 
 ## December 14 readiness checks
 
+See [engineering checks and open launch conditions](docs/ENGINEERING-ACCEPTANCE.md). Run `npm run test:registration` for the isolated HTTP service and `npm run check:failover` for live secondary providers.
+
 See [test results and remaining steps](docs/FREE-READINESS.md). Run `npm run test:pilot` for local customer isolation and recovery. Run `npm run check:live` for an on-demand release and network check. Customer code and the pilot database rules stay outside both deployments.
 
 ## Current wallet scope

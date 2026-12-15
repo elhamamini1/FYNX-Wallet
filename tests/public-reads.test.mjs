@@ -98,7 +98,12 @@ test('Base log windows never overlap and only match the selected USDC contract, 
   const last=await readHistory(8453,owner,first,opt);
   assert.equal(last.items.length,1);assert.equal(last.more,true);
   const filters=opt.calls.filter(c=>c.method==='eth_getLogs').map(c=>c.params[0]);
-  assert.equal(Number(filters[0].fromBlock)-1,Number(filters[2].toBlock));
+  assert.equal(filters.length,20);
+  for(let i=0;i<filters.length;i+=2){
+    assert.equal(Number(filters[i].toBlock)-Number(filters[i].fromBlock),199);
+    assert.equal(filters[i].fromBlock,filters[i+1].fromBlock);
+    if(i)assert.equal(Number(filters[i-2].fromBlock)-1,Number(filters[i].toBlock));
+  }
 });
 test('the owner page keeps consent session-only and excludes signing endpoints and customer code',()=>{
   const read=f=>readFileSync(new URL('../'+f,import.meta.url),'utf8');
@@ -110,4 +115,37 @@ test('the owner page keeps consent session-only and excludes signing endpoints a
   assert.match(read('firebase-wallet/functions/index.js'),/const MAINNET_RELEASED = false;[\s\S]+if \(!MAINNET_RELEASED\) fail\('failed-precondition'/);
   assert.doesNotMatch(read('wallet-src/public-reads.js'),/sendTransaction|eth_send|signMessage|Authorization|privateKey/);
   assert.doesNotMatch(read('wallet-assets/app.js'),/pilotProfiles|pilotMembers|pilotWalletOwners/);
+});
+test('internal ETH traces and failed fees remain distinct and pagination never restarts a finished stream',async()=>{
+  const urls=[];
+  const fetcher=async url=>{
+    const u=new URL(url);urls.push(u);
+    const info={timestamp:new Date(now).toISOString(),block_number:7,from:{hash:owner},to:{hash:other}};
+    if(u.pathname.endsWith('internal-transactions')){
+      const inner={...info,transaction_hash:tx,success:true,type:'call',index:3,value:'500000000000000000'};
+      if(u.search){assert.equal(u.searchParams.get('include_zero_value'),'true');return response({items:[inner]});}
+      return response({items:[inner,{...inner,index:0},{...inner,index:1,type:'delegatecall'},{...inner,index:2,success:false}],
+        next_page_params:{index:3,block_number:7,transaction_index:2,include_zero_value:true}});
+    }
+    if(u.pathname.endsWith('token-transfers'))return response({items:[]});
+    const out={...info,hash:tx,status:'error',value:'500000000000000000',fee:{type:'actual',value:'10000000000000'}};
+    return response({items:[out,out,{...out,hash:word(2),from:{hash:other}}]});
+  };
+  const data=await readHistory(11155111,owner,null,{fetcher});
+  const page=await readHistory(11155111,owner,data,{fetcher});
+  assert.equal(urls.length,4);
+  assert.equal(page.items.length,1);assert.equal(page.items[0].amount,'0.5');assert.equal(page.items[0].internal,true);
+  assert.equal(page.cursor,null);assert.equal(page.fees.length,1);assert.match(page.coverage,/0\.00001 ETH \(1 failed\)/);
+  assert.equal(page.more,true);
+});
+test('a failed Base chunk discards the partial window and retries the full page on the backup',async()=>{
+  const opt=rpc(c=>{
+    if(!c.backup&&c.method==='eth_getLogs'&&c.params[0].toBlock!==header.number)throw Error('rate limit');
+  });
+  const page=await readHistory(8453,owner,null,opt);
+  assert.equal(page.via,'base-rpc.publicnode.com');
+  const logs=opt.calls.filter(c=>c.method==='eth_getLogs'&&c.backup);
+  assert.equal(logs.length,2);
+  for(const {params:[filter]} of logs)assert.equal(Number(filter.toBlock)-Number(filter.fromBlock),999);
+  assert.equal(page.cursor.end,Number(header.number)-1000);
 });

@@ -18,7 +18,7 @@ test('security chips: a fresh browser shows honest starting states', () => {
   const tests = identityTests(plan, {});
   const c = securityChips({ checkup: { done: 2, total: 5 }, tests, access: { fine: 0, total: 5, urgent: 0, risk: 0 }, emergency: { done: 0, total: 6 }, passkeys: 0 });
   assert.deepEqual(c.checkup, { text: '2/5', tone: 'warn', say: '2 of 5 security checks done' });
-  assert.equal(c.tests.text, `0/${tests.total}`);
+  assert.equal(c.tests.text, `${tests.done}/${tests.total}`);
   assert.deepEqual([c.access.text, c.access.tone], ['0/5', 'info']);
   assert.deepEqual([c.emergency.text, c.emergency.tone], ['0/6', 'warn']);
   assert.deepEqual(c.passkeys, { text: 'None', tone: 'warn', say: 'no passkey yet' });

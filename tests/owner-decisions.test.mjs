@@ -21,8 +21,8 @@ test('every decision maps to one open owner step in the checklist, and the page 
     assert.ok(d.fields.some(f => f.required), `${decisionKey(d)} has a required field`);
     for (const f of d.fields) if (['choice', 'select'].includes(f.type)) assert.ok(f.options.length >= 2);
   }
-  assert.equal(DECISIONS.length, 12);
-  assert.match(owner, /Twelve launch steps are business decisions/);
+  assert.equal(DECISIONS.length, 11);
+  assert.match(owner, /Eleven launch steps are business decisions/);
   // Device tests, final approvals and outside work are never offered as decisions.
   for (const key of ['pilot/approve', 'operations/drill', 'legal/registrations', 'releases/check-run', 'legal/analysis', 'wallet-recovery/restore-test']) assert.equal(findDecision(key), null, key);
 });
@@ -89,7 +89,7 @@ test('progress and states follow the shared launch records', () => {
   assert.equal(decisionState(plan, d, records, {}), 'decided');
   assert.equal(decisionState(plan, d, { [key]: { result: 'fail', note: '', at: 1 } }, { [key]: { keep: '30d' } }), 'draft');
   const p = decisionsProgress(plan, records, { 'legal/entity': { state: 'Delaware' } });
-  assert.deepEqual(p, { total: 12, decided: 1, drafts: 1 });
+  assert.deepEqual(p, { total: 11, decided: 1, drafts: 1 });
   // Deciding moves the overall launch progress forward.
   assert.equal(overview(plan, records).done, overview(plan, {}).done + 1);
 });
@@ -99,10 +99,10 @@ test('decision record lists every decision with escaped answers', () => {
   const records = { 'pilot/limits': { result: 'pass', note: 'n', at: Date.UTC(2026, 10, 6) } };
   const md = decisionRecord(plan, records, answers, { date: new Date(Date.UTC(2026, 10, 6)) });
   assert.match(md, /^# FYNX Finance World Wallet owner decisions/);
-  assert.match(md, /Decided: 1 of 12\./);
+  assert.match(md, /Decided: 1 of 11\./);
   assert.match(md, /\| Pilot size and limits \| .*Texas \\\| Florida.* \| Decided 2026-11-06 \|/);
   assert.match(md, /\| How customers get a wallet \| — \| Open \|/);
-  assert.equal(md.split('\n').filter(l => l.startsWith('| ') && !l.startsWith('| Decision') && !l.startsWith('| ---')).length, 12);
+  assert.equal(md.split('\n').filter(l => l.startsWith('| ') && !l.startsWith('| Decision') && !l.startsWith('| ---')).length, 11);
   assert.doesNotMatch(md, /@/);
 });
 

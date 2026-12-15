@@ -5,12 +5,14 @@ Open [the owner workspace](https://www.fynxfinanceworld.com/wallet/owner.html), 
 | Network | First connection | Backup | Activity shown |
 | --- | --- | --- | --- |
 | Base | mainnet.base.org | base-rpc.publicnode.com | USDC logs in 1,000-block windows. See BaseScan for ETH. |
-| Base Sepolia | sepolia.base.org | base-sepolia-rpc.publicnode.com | Blockscout direct ETH and canonical USDC |
-| Ethereum Sepolia | ethereum-sepolia-rpc.publicnode.com | sepolia.drpc.org | Blockscout direct ETH and canonical USDC |
+| Base Sepolia | sepolia.base.org | base-sepolia-rpc.publicnode.com | Blockscout direct and internal ETH, canonical USDC and reported fees |
+| Ethereum Sepolia | ethereum-sepolia-rpc.publicnode.com | sepolia.drpc.org | Blockscout direct and internal ETH, canonical USDC and reported fees |
 
 Dollar estimates use [ETH/USD](https://data.chain.link/feeds/base/base/eth-usd) and [USDC/USD](https://data.chain.link/feeds/base/base/usdc-usd) references on Base. Check the two timestamps. Test assets never count toward the USD total. The browser rejects stale, invalid or incomplete answers. Price estimates never authorize a transfer. These public services have no uptime guarantee here. Verify [provider limits](https://docs.base.org/get-started/connect-to-base) and data rights before customer use.
 
-Choose **Load history**, then **Load older activity** to extend the current view. Fees and internal ETH movements are excluded. An empty page only describes the loaded window. Reconciliation marks incomplete coverage even after pagination. Check explorers independently.
+Choose **Load history**, then **Load older activity** to extend the current view. Both test networks include indexed internal ETH. Network fees reported for sent transactions, including failed ones, appear separately from transfers. Base shows only USDC logs. An empty page only describes the loaded window. Reconciliation marks incomplete coverage even after pagination. Check explorers independently.
+
+Run `npm run check:failover` to verify secondary balance and price providers with the public sample address.
 
 ## Check service availability
 

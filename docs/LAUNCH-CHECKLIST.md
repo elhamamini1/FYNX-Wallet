@@ -12,7 +12,7 @@ This is an evidence-based work list, not a certification or legal opinion. “Im
 | --- | --- | --- |
 | One FYNX website and a live waitlist | Implemented within current scope | Engineering |
 | Account login and recovery | Needs device / live-network testing | Owner + engineering |
-| Separate accounts for every customer | Engineering not finished | Engineering |
+| Separate accounts for every customer | Blocked until prior gates pass | Engineering |
 | Wallet creation and recovery | Architecture decision required | Owner + security engineering |
 | Send, receive and signing | Needs device / live-network testing | Owner + engineering |
 | Live assets, balances and transaction history | Needs device / live-network testing | Engineering + infrastructure provider |
@@ -42,13 +42,13 @@ This is an evidence-based work list, not a certification or legal opinion. “Im
 
 ## Account login and recovery
 
-**Current:** Google, email/password and passkeys are implemented for the verified owner. Virtual passkey and authorization tests passed. Sign in with Google or email to enroll passkeys on the new domain.
+**Current:** The owner interface passed Chrome inactivity, virtual passkey enrollment, login, removal and emulator email recovery tests. A second test identity was denied. Live Google, recovery email and personal-device credentials still need testing.
 
-**To finish:** Test Google, email recovery, passkey creation/sign-in/removal, and browser attestation on actual supported devices. Account recovery does not recover wallet funds.
+**To finish:** Use Google or email to enroll on the FYNX domain. Check personal desktop and phone sign-in, reset and removal. Account recovery cannot recover wallet funds.
 
-**Responsible:** Owner + engineering. [Evidence and context](../docs/VERIFICATION.md).
+**Responsible:** Owner + engineering. [Evidence and context](../docs/ENGINEERING-ACCEPTANCE.md).
 
-**Steps (1 of 9 recorded as done):**
+**Steps (2 of 9 recorded as done):**
 
 - [x] Engineering: Google, email/password and passkey sign-in built; virtual passkey and owner-only authorization tests pass. _(done 2026-11-05)_
 - [ ] You: Sign in with Google in a normal (not private) desktop browser. Note the browser and version. _(about 3 min)_
@@ -57,23 +57,23 @@ This is an evidence-based work list, not a certification or legal opinion. “Im
 - [ ] You: Sign out, then sign back in with “Use a passkey”. _(about 3 min)_ _(after: Account security → Add a passkey on this computer and confirm it appears in the list)_
 - [ ] You: Add a passkey on your iPhone or iPad in Safari and sign in with it. _(about 8 min; needs: phone or iPad)_
 - [ ] You: Remove one passkey and confirm it can no longer be used to sign in. _(about 5 min)_ _(after: Account security → Add a passkey on this computer and confirm it appears in the list)_
-- [ ] You: Leave the workspace untouched for 15 minutes and confirm it signs you out. _(about 16 min)_
+- [x] You: Confirmed automatic sign-out and private data removal after 15 minutes of inactivity with a Chrome test account. _(done 2026-12-14)_
 - [ ] You: Try to sign in with a Google account that is not the owner and confirm access is refused. _(about 4 min; needs: second Google account)_
 
 ## Separate accounts for every customer
 
-**Current:** The live service admits only the owner. An isolated, disabled customer pilot now has per-user profiles, wallet ownership, verified invitations, revocation, enrollment controls and cross-account tests. The pilot passed in Firebase emulators.
+**Current:** The live service admits only the owner. Isolated invitation, signed eligibility, replay protection, profile isolation, revocation and rate limits passed with test accounts over HTTP.
 
-**To finish:** Deploy to isolated staging with a verified app entry point, signup abuse protection and trusted eligibility data. Repeat cross-account tests on that setup before inviting anyone.
+**To finish:** Keep registration closed. Validate the real attestation and eligibility services together on the dedicated backend, then repeat isolation and abuse tests before any invitation.
 
-**Responsible:** Engineering. [Evidence and context](../docs/FREE-READINESS.md).
+**Responsible:** Engineering. [Evidence and context](../docs/ENGINEERING-ACCEPTANCE.md).
 
-**Steps (2 of 4 recorded as done):**
+**Steps (3 of 4 recorded as done):**
 
 - [x] Engineering: Per-customer profiles and verified wallet ownership records in the isolated pilot. _(done 2026-12-14)_
 - [x] Engineering: Cross-account profile access, session substitution, concurrent wallet claims and direct database requests tested in the pilot emulators. _(done 2026-12-14)_
-- [ ] Engineering: Apply the tested session and rate controls to an isolated registration service. Verify public signup protection and abuse handling end to end.
-- [ ] You: Approve opening registration only after the security, legal and pilot gates pass. _(after: Cross-account profile access, session substitution, concurrent wallet claims and direct…; Apply the tested session and rate controls to an isolated registration service; Production security and independent audit → Independent review completed, issues fixed and retested; U.S. launch permissions and consumer protections → Complete the registrations and contracts counsel requires; Controlled public launch → Give final written approval to remove the waitlist for the pilot group)_
+- [x] Engineering: Tested an isolated registration service end to end with invite limits, revocation, one-time admission and throttling in Firebase emulators. _(done 2026-12-14)_
+- [ ] You: Approve opening registration only after the security, legal and pilot gates pass. _(after: Cross-account profile access, session substitution, concurrent wallet claims and direct…; Tested an isolated registration service end to end with invite limits, revocation,…; Production security and independent audit → Independent review completed, issues fixed and retested; U.S. launch permissions and consumer protections → Complete the registrations and contracts counsel requires; Controlled public launch → Give final written approval to remove the waitlist for the pilot group)_
 
 ## Wallet creation and recovery
 
@@ -92,13 +92,13 @@ This is an evidence-based work list, not a certification or legal opinion. “Im
 
 ## Send, receive and signing
 
-**Current:** ETH and canonical USDC test transfers have address/network/fee review, token simulation, bounded amounts, one-use approval and receipt lookup. Receive QR codes include the chain and asset. Real contracts executed successfully in an isolated Base Sepolia fork.
+**Current:** ETH and canonical USDC test transfers have address/network/fee review, token simulation, bounded amounts, one-use approval and receipt lookup. Receive QR codes include the chain and asset. Real contracts executed successfully in an isolated Base Sepolia fork. The owner UI also passed rejection, QR decoding and mainnet lock checks with an isolated provider.
 
 **To finish:** Record physical-wallet approval/rejection, public testnet transfers and independent recipient balances. Test recovery and supported browsers/devices. Mainnet signing remains disabled.
 
-**Responsible:** Owner + engineering. [Evidence and context](../docs/CRYPTO-TOOLS-VERIFICATION.md).
+**Responsible:** Owner + engineering. [Evidence and context](../docs/ENGINEERING-ACCEPTANCE.md).
 
-**Steps (2 of 11 recorded as done):**
+**Steps (3 of 11 recorded as done):**
 
 - [x] Engineering: ETH and USDC transfers with review, simulation, limits and receipts passed on an isolated Base Sepolia copy. _(done 2026-11-05)_
 - [x] Engineering: Sending on Base mainnet is blocked; only test networks can sign. _(done 2026-11-05)_
@@ -110,24 +110,24 @@ This is an evidence-based work list, not a certification or legal opinion. “Im
 - [ ] You: Send 1 test USDC the same way (test USDC comes from Circle’s testnet faucet). _(about 10 min; needs: test wallet)_ _(after: Send 0.001 test ETH to a second address you control)_
 - [ ] You: Start a transfer and reject it in the wallet. Confirm nothing was sent. _(about 3 min; needs: test wallet)_ _(after: Crypto tools → Base Sepolia → Connect wallet → Review ownership message → approve)_
 - [ ] You: Repeat one transfer with a Ledger, approving on the device screen. _(about 10 min; needs: Ledger)_ _(after: Send 0.001 test ETH to a second address you control)_
-- [ ] You: Switch to Base mainnet and confirm sending and swapping stay disabled. _(about 3 min; needs: test wallet)_
+- [x] You: Verified the connected owner interface locks transfers, swaps and allowance changes on Base mainnet with a test wallet provider. _(done 2026-12-14)_
 
 ## Live assets, balances and transaction history
 
-**Current:** The owner can opt into read-only ETH and USDC balance checks with fallback connections on three networks. Chainlink supplies reference prices. History covers indexed direct ETH and USDC on two testnets and recent USDC logs on Base. Tracking supports replacements and confirmations. The separate dashboard uses sample balances.
+**Current:** Owner-approved read-only ETH and USDC checks have live backups on three networks. Chainlink provides reference prices. Both test networks include paginated transfers, internal ETH and reported fees. Base has USDC windows only. The dashboard illustration uses samples.
 
-**To finish:** Confirm acceptable data rights, complete indexed history and provider reliability under production load. Compare balances and receipts on real devices. Bitcoin and Solana remain outside this release.
+**To finish:** Verify indexed Base history, data rights and reliability under public load. Compare your own test transfers and balances on real devices. Bitcoin and Solana remain outside this release.
 
-**Responsible:** Engineering + infrastructure provider. [Evidence and context](../docs/FREE-READINESS.md).
+**Responsible:** Engineering + infrastructure provider. [Evidence and context](../docs/ENGINEERING-ACCEPTANCE.md).
 
-**Steps (3 of 8 recorded as done):**
+**Steps (4 of 8 recorded as done):**
 
 - [x] Engineering: Live ETH and USDC balances on Ethereum Sepolia, Base Sepolia and Base (read-only). _(done 2026-11-05)_
 - [x] Engineering: Session transaction list and transaction lookup. _(done 2026-11-05)_
 - [ ] You: Compare the balances shown in Crypto tools with the block explorer on both test networks. _(about 10 min; needs: test wallet)_ _(after: Send, receive and signing → In a wallet that holds no real money, get free Base Sepolia test ETH from a faucet listed…)_
 - [ ] You: Paste a transaction ID into “Track confirmation” and confirm the status matches the explorer. _(about 5 min)_ _(after: Send, receive and signing → Send 0.001 test ETH to a second address you control)_
-- [ ] Engineering: Complete transaction history from an indexing provider.
-- [ ] Engineering: Production network connection with a backup provider if the first fails.
+- [ ] Engineering: Finish indexed Base ETH, USDC and fees and verify coverage and provider capacity for public use. Both test networks already have paginated history.
+- [x] Engineering: Verified live backup connections for read-only owner balances across all three networks and price feeds on Base. Public capacity still needs approval. _(done 2026-12-14)_
 - [x] Engineering: Handle replaced, dropped and reorganised transactions: Track shows confirmations and explains each case (read-only checks, tested in tests/tx-tracker.test.mjs). _(done 2026-11-07)_
 - [ ] Outside party: Market prices from a licensed data provider.
 
@@ -170,17 +170,17 @@ This is an evidence-based work list, not a certification or legal opinion. “Im
 
 ## Production security and independent audit
 
-**Current:** Owner authorization, App Check, challenge replay protection, dependency checks and an internal review are in place. The www.fynxfinanceworld.com origin and Firebase project are shared with other applications.
+**Current:** A separate no-billing QA project enforces deny-all client data rules and response headers. App Check passed in Chrome and WebKit there. The live owner site still shares the FYNX origin and Firebase project.
 
-**To finish:** Choose a dedicated production origin/backend boundary, configure response headers and secrets/IAM, retest App Check on normal browsers, and commission an independent signing/auth review with fixes and retesting.
+**To finish:** Choose the production origin and backend, isolate permissions and secrets, repeat browser checks and obtain an independent review and retest.
 
-**Responsible:** Owner + engineering + independent reviewer. [Evidence and context](../security_best_practices_report.md).
+**Responsible:** Owner + engineering + independent reviewer. [Evidence and context](../docs/ENGINEERING-ACCEPTANCE.md).
 
 **Steps (1 of 5 recorded as done):**
 
 - [x] Engineering: Owner-only authorization, App Check, replay protection, dependency checks and an internal review. _(done 2026-11-05)_
 - [ ] You: Choose a dedicated web address and a separate Firebase project for the production wallet.
-- [ ] Engineering: Security headers, secrets and access permissions on that dedicated setup; retest App Check in normal browsers. _(after: Choose a dedicated web address and a separate Firebase project for the production wallet)_
+- [ ] Engineering: Apply the tested QA headers, isolated permissions and App Check to the approved production system. Verify production secrets, access and real browsers there. _(after: Choose a dedicated web address and a separate Firebase project for the production wallet)_
 - [ ] You: Choose and hire an independent security reviewer for signing and sign-in.
 - [ ] Outside party: Independent review completed, issues fixed and retested. _(after: Choose and hire an independent security reviewer for signing and sign-in)_
 
@@ -192,28 +192,28 @@ This is an evidence-based work list, not a certification or legal opinion. “Im
 
 **Responsible:** Engineering. [Evidence and context](../docs/RELEASE-PROCESS.md).
 
-**Steps (2 of 3 recorded as done):**
+**Steps (3 of 3 recorded as done):**
 
 - [x] Engineering: Website updates publish only after tests, generated-file checks and dependency audits pass. _(done 2026-11-05)_
 - [x] Engineering: Each release publishes a revision and file-hash manifest. _(done 2026-11-05)_
-- [ ] You: Open the GitHub Actions page and confirm the latest “Verify and publish FYNX Finance World Wallet” run is green. _(about 2 min)_
+- [x] You: Verified the Wallet publishing workflow passed on GitHub Actions for the December 14 readiness release. _(done 2026-12-14)_
 
 ## Monitoring, backups and incident recovery
 
-**Current:** Manual release and network checks, audit records, rate limits and an incident procedure are available. A synthetic Auth and Firestore backup was restored and verified in a fresh emulator. Cloud alert delivery and disaster recovery in a separate project remain unverified.
+**Current:** Three Cloud Monitoring policies and one shared-project budget notification target the chosen email channel. One test log matched the failure policy. Inbox delivery is unconfirmed. An encrypted synthetic backup restored 29 documents into a separate QA project.
 
-**To finish:** Assign monitored support/security contacts, set failure/authorization/billing alerts, test delivery, select backup retention and recovery objectives, and restore into an isolated environment. Connection checks are not continuous monitoring.
+**To finish:** Confirm the test email, assign support and backup readers, choose recovery objectives and run the team exercise. Production backups and Auth recovery still need verification.
 
-**Responsible:** Owner + engineering. [Evidence and context](../docs/OPERATIONS.md).
+**Responsible:** Owner + engineering. [Evidence and context](../docs/ENGINEERING-ACCEPTANCE.md).
 
-**Steps (1 of 7 recorded as done):**
+**Steps (3 of 7 recorded as done):**
 
 - [x] Engineering: Audit retention, rate limits, connection checks and a written incident procedure. _(done 2026-11-05)_
 - [ ] You: Name who reads fynxteam5@gmail.com every day, and a backup person.
-- [ ] You: Choose where alerts go (email or phone) for failures, sign-in problems and billing.
-- [ ] Engineering: Set up those alerts in Google Cloud and send a test alert. _(after: Choose where alerts go (email or phone) for failures, sign-in problems and billing)_
-- [ ] You: Choose how long backups are kept and how quickly the service must be restored after an outage.
-- [ ] Engineering: Restore a backup into a separate test project and record the result. _(after: Choose how long backups are kept and how quickly the service must be restored after an…)_
+- [x] You: Chose the FYNX team email inbox for service, access and billing alerts. _(done 2026-12-14)_
+- [ ] Engineering: Verify delivery of the single service test alert in the FYNX team inbox. Three log alerts and a project budget notification are configured. Check the existing event before considering another test. _(after: Chose the FYNX team email inbox for service, access and billing alerts)_
+- [ ] You: Choose retention, maximum data loss and recovery time for production. Validate the selected recovery system with a timed restore before launch.
+- [x] Engineering: Restored an encrypted synthetic pilot backup into a separate Firebase project and verified every record with enrollment closed. _(done 2026-12-14)_
 - [ ] You: Walk through the incident procedure once with your team (a 30-minute practice run). _(about 30 min; needs: team)_ _(after: Name who reads fynxteam5@gmail.com every day, and a backup person)_
 
 ## U.S. launch permissions and consumer protections
@@ -235,17 +235,17 @@ This is an evidence-based work list, not a certification or legal opinion. “Im
 
 ## International availability
 
-**Current:** The pilot denies access without an allowed country, a current independent membership review and matching server evidence. Tests used a fictitious country. No real jurisdiction has been enabled.
+**Current:** The isolated service requires matching reviewed membership and a fresh signed jurisdiction receipt bound to each request. An empty policy, mismatches and expired evidence block access. Only a synthetic region was tested.
 
 **To finish:** Review each market and product, approve a policy and verify a trusted country source on the isolated registration service before accepting applicants.
 
-**Responsible:** Business owner + counsel + providers. [Evidence and context](../docs/LEGAL-OPERATING-REVIEW.md).
+**Responsible:** Business owner + counsel + providers. [Evidence and context](../docs/ENGINEERING-ACCEPTANCE.md).
 
 **Steps (0 of 3 recorded as done):**
 
 - [ ] You: Pick the first country after the U.S.
 - [ ] Outside party: Counsel and payment provider confirm what is allowed and supported in that country. _(after: Pick the first country after the U.S.; U.S. launch permissions and consumer protections → Hire qualified U.S. counsel experienced with crypto and payments)_
-- [ ] Engineering: An approved-country list that blocks sign-up from anywhere not approved. _(after: Counsel and payment provider confirm what is allowed and supported in that country)_
+- [ ] Engineering: Connect signed eligibility to an approved jurisdiction source and apply the reviewed country list. The test service currently denies all real countries. _(after: Counsel and payment provider confirm what is allowed and supported in that country)_
 
 ## Controlled public launch
 

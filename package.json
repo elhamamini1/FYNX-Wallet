@@ -9,7 +9,9 @@
     "check": "npm run build && npm test",
     "pages:build": "node scripts/build-pages.mjs",
     "test:pilot": "sh pilot/run.sh",
-    "check:live": "node scripts/check-live.mjs"
+    "check:live": "node scripts/check-live.mjs",
+    "test:registration": "firebase emulators:exec --only auth,firestore --config pilot/firebase.json --project demo-fynx-wallet \"node pilot/registration-test.mjs\"",
+    "check:failover": "node scripts/check-failover.mjs"
   },
   "dependencies": {
     "@simplewebauthn/browser": "14.0.0",

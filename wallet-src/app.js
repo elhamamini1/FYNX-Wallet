@@ -181,7 +181,7 @@ window.addEventListener('message', event => {
   if (!session || !dashboardFrame || event.source !== dashboardFrame.contentWindow || event.origin !== 'null') return;
   const type = event.data?.type;
   if (type === 'fynx-dashboard:ready') { clearTimeout(dashboardTimer); setText('#dashboard-status', ''); }
-  if (['fynx-dashboard:activity', 'fynx-dashboard:navigate', 'fynx-dashboard:wallet', 'fynx-dashboard:launch'].includes(type)) lastActivity = Date.now();
+  if (['fynx-dashboard:activity', 'fynx-dashboard:navigate', 'fynx-dashboard:wallet', 'fynx-dashboard:launch'].includes(type) && !recordActivity()) return;
   if (type === 'fynx-dashboard:wallet') selectTab('wallet');
   if (type === 'fynx-dashboard:launch') selectTab('launch');
 });
@@ -245,6 +245,7 @@ function clearWallet() {
   updateWalletControls();
 }
 function clearPrivateWorkspace() {
+  clearTimeout(idleTimer);
   journal.clear(); bookDismissed.clear(); lookupEntry = null; $('#lookup-result').replaceChildren(); show('#lookup-result', false); queueEntry = null; $('#queue-result').replaceChildren(); show('#queue-result', false); $('#queue-wallet').value = ''; setText('#queue-status', ''); $('#transaction-journal').replaceChildren(); $('#tx-auto').checked = false; autoLastRun = null; setText('#tx-auto-status', ''); show('#tx-batch', false); setText('#lookup-status', ''); setText('#provider-message', ''); checkoutReady = false;
   session = null; connection?.close(); connection = null; clearWallet(); clearDashboard();
   waitlistCursor = null; waitlistEmail = ''; waitlistTotal = 0; waitlistRecords.clear();
@@ -983,6 +984,10 @@ $('#pf-older').addEventListener('click', event => run(event.currentTarget, async
 }, '#pf-status'));
 async function loadHistory(chainId, checkSession, auto = false, previous = null) {
   const { address, current, options } = await portfolioRead(checkSession);
+  if(chainId !== Number($('#pf-network').value))return false;
+  $('#pf-explorer').href = networkFor(chainId).explorer + '/address/' + address;
+  show('#pf-explorer', true);
+  setText('#pf-status', 'Checking activity…');
   const data = await readHistory(chainId, address, previous, options);
   current();
   if (chainId !== Number($('#pf-network').value)) return false;
@@ -1016,7 +1021,7 @@ function renderHistory() {
   for (const item of shown) {
     const suspect = item.direction === 'in' && flagged.has(String(item.other || '').toLowerCase());
     const li = el('li', `pf-tx is-${item.direction}${suspect ? ' is-suspect' : ''}`), main = el('div'), name = labelOf(walletNames, item.other);
-    main.append(el('strong', '', `${item.direction === 'in' ? 'Received' : 'Sent'} ${item.amount} ${item.token}`), el('span', 'hint', `${item.direction === 'in' ? 'From' : 'To'} ${name ? `${name} (${shortId(item.other)})` : shortId(item.other)} · ${item.time ? new Date(item.time).toLocaleString() : `block ${item.block ?? '—'}`}`));
+    main.append(el('strong', '', `${item.direction === 'in' ? 'Received' : 'Sent'} ${item.amount} ${item.token}`), el('span', 'hint', `${item.direction === 'in' ? 'From' : 'To'} ${name ? `${name} (${shortId(item.other)})` : shortId(item.other)}${item.internal ? ' · Internal ETH' : ''} · ${item.time ? new Date(item.time).toLocaleString() : `block ${item.block ?? '—'}`}`));
     if (suspect) main.append(el('span', 'hx-flag', 'Look-alike sender: do not copy this address'));
     const link = el('a', 'text-button', 'View ↗'); link.href = `${data.explorer}/tx/${item.hash}`; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.setAttribute('aria-label', `View transaction ${item.hash.slice(0, 10)} on the explorer`);
     li.append(el('span', 'pf-dir', item.direction === 'in' ? '↓' : '↑'), main, link); li.firstChild.setAttribute('aria-hidden', 'true'); list.append(li);
@@ -1504,7 +1509,7 @@ async function ready() {
       if (current !== generation) return;
       setText('#account-name', user.email || 'Verified owner');
       setText('#auth-status', ''); show('#signin', false); show('#workspace', true);
-      $('#password').value = ''; lastActivity = Date.now();
+      $('#password').value = ''; lastActivity = Date.now(); armIdleTimer();
       await loadDashboard();
     } catch (error) {
       if (current !== generation) return;
@@ -5916,8 +5921,34 @@ window.addEventListener('scroll', () => {
   guideScrollFrame = requestAnimationFrame(() => { guideScrollFrame = 0; markActiveSection(); });
 }, { passive: true });
 window.addEventListener('resize', () => markActiveSection(false), { passive: true });
-for (const event of ['pointerdown', 'keydown', 'touchstart']) window.addEventListener(event, () => { lastActivity = Date.now(); }, { passive: true });
-setInterval(() => { if (auth?.currentUser && Date.now() - lastActivity > 15 * 60000) { signOut(auth); setText('#auth-status', 'Signed out after 15 minutes of inactivity.'); } }, 30000);
+// Check the deadline before accepting input. A suspended tab can wake after the timeout.
+let idleTimer;
+function armIdleTimer() {
+  clearTimeout(idleTimer);
+  if (session) idleTimer = setTimeout(checkIdleDeadline, idleLeft(lastActivity));
+}
+function checkIdleDeadline() {
+  if (!session || !auth?.currentUser) return true;
+  if (idleLeft(lastActivity) > 0) { armIdleTimer(); return true; }
+  ++generation;
+  clearPrivateWorkspace();
+  setText('#auth-status', 'Signed out after 15 minutes of inactivity.');
+  signOut(auth).catch(() => location.reload());
+  return false;
+}
+function recordActivity() {
+  if (!session) return true;
+  if (!idleLeft(lastActivity)) return checkIdleDeadline();
+  lastActivity = Date.now();
+  armIdleTimer();
+  return true;
+}
+for (const event of ['pointerdown', 'keydown', 'touchstart', 'click']) window.addEventListener(event, e => {
+  if (e.isTrusted && !recordActivity()) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, { capture: true });
+window.addEventListener('pageshow', checkIdleDeadline);
+window.addEventListener('focus', checkIdleDeadline);
+document.addEventListener('visibilitychange', checkIdleDeadline);
 // Find in workspace: one box above the tabs that finds any tab, part, launch step, decision, support or
 // emergency situation, or account in the access review, and opens it. Read-only: it only switches tabs and scrolls.
 const findInput = $('#ws-find-input'), findList = $('#ws-find-list'), findPop = $('#ws-find-pop');

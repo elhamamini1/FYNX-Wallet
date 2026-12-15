@@ -61,7 +61,7 @@ test('launch chips: a fresh browser shows honest starting states', () => {
   assert.equal(c.pilot.tone, 'warn'); assert.match(c.pilot.text, /^\d+ to finish$/);
   assert.equal(c.support, undefined); assert.equal(c.rollback, undefined);
   assert.deepEqual(c.services, { text: 'Not checked', tone: 'info', say: 'not checked yet' });
-  assert.equal(c.decisions.text, '0/12'); assert.equal(c.decisions.tone, 'warn');
+  assert.equal(c.decisions.text, '0/11'); assert.equal(c.decisions.tone, 'warn');
   assert.equal(c.drill.text, 'Not yet');
 });
 

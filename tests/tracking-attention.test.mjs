@@ -87,6 +87,6 @@ test('workspace wiring: badge, next steps, check-all and auto re-check are read-
   assert.match(batch, /checkStatus\(item\.hash, checkSession\)/);
   assert.match(batch, /document\.hidden/);
   // Signing out stops the automatic re-check.
-  const clear = app.slice(app.indexOf('function clearPrivateWorkspace'), app.indexOf('function clearPrivateWorkspace') + 400);
+  const clear = app.slice(app.indexOf('function clearPrivateWorkspace'), app.indexOf('function updateWalletControls'));
   assert.match(clear, /\$\('#tx-auto'\)\.checked = false/);
 });

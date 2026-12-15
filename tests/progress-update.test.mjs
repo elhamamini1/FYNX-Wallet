@@ -13,7 +13,7 @@ const records = {
   'identity/google-desktop': { result: 'pass', note: 'secret-ish note Chrome 131', at: NOW - 2 * DAY },
   'identity/email-reset': { result: 'skip', note: '', at: NOW - 3 * DAY },
   'identity/passkey-add': { result: 'pass', note: '', at: NOW - 20 * DAY },
-  'identity/idle': { result: 'fail', note: 'did not sign out', at: NOW - 1 * DAY },
+  'identity/passkey-signin': { result: 'fail', note: 'passkey was unavailable', at: NOW - 1 * DAY },
 };
 const requests = { entries: {
   'counsel|legal/analysis': { sent: '2026-10-20', answered: '', changed: 1 },
@@ -46,9 +46,9 @@ test('the period picks owner steps finished inside it and the starting percentag
 test('failed tests are listed for a retest and lead the next steps', () => {
   const u = build(7);
   assert.equal(u.failed.length, 1);
-  assert.equal(u.failed[0].key, 'identity/idle');
+  assert.equal(u.failed[0].key, 'identity/passkey-signin');
   assert.equal(u.failed[0].recent, true);
-  assert.equal(u.next[0].key, 'identity/idle');
+  assert.equal(u.next[0].key, 'identity/passkey-signin');
   assert.equal(u.next[0].failed, true);
   assert.ok(u.next.length <= 3);
 });
@@ -88,7 +88,7 @@ test('the Markdown update leaves notes, references and follow-up text out', () =
   assert.match(text, /answered 2026-11-10 \(after 2 days\)/);
   assert.match(text, /1 received and 1 answered in this period; 2 open, 1 past FYNX’s 30-day target/);
   assert.match(text, /1 run finished in this period; 1 of 1 follow-up still open/);
-  for (const secret of ['secret-ish', 'did not sign out', 'private-ref', 'private note', 'Ticket 9', 'takedown']) assert.ok(!text.includes(secret), secret);
+  for (const secret of ['secret-ish', 'passkey was unavailable', 'private-ref', 'private note', 'Ticket 9', 'takedown']) assert.ok(!text.includes(secret), secret);
   assert.match(text, /not launched/);
 });
 

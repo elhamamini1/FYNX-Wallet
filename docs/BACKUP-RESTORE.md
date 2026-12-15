@@ -1,13 +1,13 @@
 # Backup and restore test (Operations gate)
 
-**[December 14, 2026 update](FREE-READINESS.md)** — The local synthetic restore passed. The separate cloud project exercise is still open.
+The [December 14 application restore](ENGINEERING-ACCEPTANCE.md#restore-record) passed with synthetic data in a separate Firebase project. The production backup method and recovery objectives remain open.
 
 This guide covers two launch steps in **Monitoring, backups and incident recovery**:
 
 - **You:** choose how long backups are kept and how quickly the service must be back after an outage (Launch readiness → *Decisions only you can make* → *Backups and recovery time*).
 - **Engineering:** restore a backup into a separate test project and record the result.
 
-A written procedure is not a tested restore. The restore step stays open until a restore has actually been carried out and its result is recorded in [VERIFICATION.md](VERIFICATION.md).
+The instructions below apply to a future production recovery exercise. The synthetic drill did not enable paid backup features or move any production records.
 
 > **Shared project.** FYNX Wallet currently shares the Firebase project `fynx-c7a28` with other apps. Turning on backups, point-in-time recovery or a scheduled export changes that shared project and its bill, so it needs the owner’s approval first. Nothing in this repository turns them on.
 

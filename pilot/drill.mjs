@@ -1,3 +1,4 @@
+import {saveSynthetic} from './recovery.mjs';
 import assert from 'node:assert/strict';
 import {createRequire} from 'node:module';
 import {randomBytes,createHash} from 'node:crypto';
@@ -172,6 +173,11 @@ async function verify(){
   }
   const users=(await auth.listUsers()).users.map(u=>[u.uid,u.emailVerified]).sort();
   assert.equal(users.length,5);
+  if(mode==='restore' && process.env.SYNTHETIC_SNAPSHOT){
+    const key=Buffer.from(process.env.SYNTHETIC_DRILL_KEY||'','hex');
+    assert.equal(key.length,32);
+    console.log('Encrypted synthetic snapshot SHA-256',await saveSynthetic(db,process.env.SYNTHETIC_SNAPSHOT,key));
+  }
   const sum=digest.update(JSON.stringify(users)).digest('hex');
   if(mode==='seed') await writeFile(file,sum,{flag:'wx',mode:0o600});
   else {assert.equal(sum,await readFile(file,'utf8'));console.log('PASS restored 5 synthetic identities, 3 profiles, both owners, invitations, audit records and closed gate in a fresh emulator');}
