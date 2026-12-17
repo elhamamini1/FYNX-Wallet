@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-17 22:30 UTC — [autopilot] Portfolio & history: see the network fees you paid
+
+- Owner workspace → **Crypto tools → Portfolio & history** now has a **"Network fees you paid"** part under the history on the test networks: the total in ETH, the average per transaction, and how much was lost on transactions that failed (a failed transaction still pays its fee).
+- Fees are split by what each transaction was for (swap, ETH send, USDC send, spending permission, other contract call, failed) and by month, with a link to the most expensive one on the block explorer.
+- New **Download fees (.csv)** button for a spreadsheet of every fee (exact ETH, date, result, transaction ID). **Copy summary** now adds the fee totals (no addresses or transaction IDs).
+- Uses the fee data the December 14 history update already reads; on Base (real network) it points you to the explorer instead. Read-only: nothing is signed or sent.
+- See it at https://www.fynxfinanceworld.com/wallet/owner.html → Crypto tools → Portfolio & history (load your history first).
+
 ## 2026-12-12 04:10 UTC — [autopilot] Signature check and Transaction check read swap bundles
 
 - **Crypto tools → Signature check** now reads swaps that go through more than one pool, swaps for an exact amount, older Uniswap v2 pools and bundles of several swaps in one transaction. You see what you pay, what you get at least and who gets it, plus one line per step (the route, the pools and the amounts).

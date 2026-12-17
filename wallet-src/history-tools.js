@@ -163,3 +163,75 @@ export function summaryText(transfers, history = {}, { filter = {}, more = false
   lines.push('', `Other wallets: ${people.length} (${people.filter(p => p.once).length} with a single transfer).`);
   return `${lines.join('\n')}\n`;
 }
+
+// ---- Network fees you paid ----
+// The test-network index reports the fee of every transaction the wallet sent, including failed ones (a failed
+// transaction still pays its fee). Fees are exact wei integers; they are kept apart from transfer totals.
+export function cleanFee(item) {
+  if (!item || typeof item !== 'object' || !HASH.test(item.hash || '') || typeof item.wei !== 'string' || !/^\d{1,78}$/.test(item.wei)) return null;
+  const wei = BigInt(item.wei);
+  if (wei >= 1n << 256n) return null;
+  const time = typeof item.time === 'string' && !Number.isNaN(Date.parse(item.time)) ? new Date(item.time).toISOString() : null;
+  return { hash: item.hash.toLowerCase(), wei, eth: fromUnits(wei, 18), failed: item.failed === true, block: Number.isSafeInteger(item.block) ? item.block : null, time,
+    to: ADDRESS.test(item.to || '') ? item.to : null, method: typeof item.method === 'string' && /^[A-Za-z_]\w{0,39}$/.test(item.method) ? item.method : null };
+}
+export function cleanFees(items) {
+  const seen = new Map();
+  for (const f of (Array.isArray(items) ? items : []).map(cleanFee)) if (f && !seen.has(f.hash)) seen.set(f.hash, f);
+  return [...seen.values()].sort((a, b) => (b.block ?? -1) - (a.block ?? -1) || (b.time || '').localeCompare(a.time || ''));
+}
+export const FEE_KINDS = Object.freeze(['Failed (fee paid, nothing done)', 'Swap', 'ETH send', 'USDC send', 'Spending permission', 'Other contract call', 'Other']);
+// What a paid transaction was for, read from the transfers loaded for the same transaction and the method name.
+export function feePurpose(fee, transfers = []) {
+  if (fee.failed) return FEE_KINDS[0];
+  const same = transfers.filter(t => t.hash === fee.hash);
+  const out = new Set(same.filter(t => t.direction === 'out').map(t => t.token)), got = new Set(same.filter(t => t.direction === 'in').map(t => t.token));
+  if (out.size && got.size && [...got].some(t => !out.has(t))) return FEE_KINDS[1];
+  const method = String(fee.method || '').toLowerCase();
+  if (/^(approve|increaseallowance|decreaseallowance|permit|setapprovalforall)$/.test(method)) return FEE_KINDS[4];
+  if (out.has('USDC')) return FEE_KINDS[3];
+  if (out.has('ETH')) return FEE_KINDS[2];
+  return method ? FEE_KINDS[5] : FEE_KINDS[6];
+}
+// Totals, a breakdown by purpose and by UTC month (newest first), the most expensive transaction and the average.
+export function feeReport(fees, transfers = []) {
+  const list = cleanFees(fees);
+  const total = list.reduce((n, f) => n + f.wei, 0n), failed = list.filter(f => f.failed), failedWei = failed.reduce((n, f) => n + f.wei, 0n);
+  const kinds = new Map(), months = new Map();
+  for (const f of list) {
+    const kind = feePurpose(f, transfers);
+    if (!kinds.has(kind)) kinds.set(kind, { count: 0, wei: 0n }); const k = kinds.get(kind); k.count += 1; k.wei += f.wei;
+    const ym = f.time ? f.time.slice(0, 7) : 'No date';
+    if (!months.has(ym)) months.set(ym, { count: 0, wei: 0n, failed: 0 }); const m = months.get(ym); m.count += 1; m.wei += f.wei; if (f.failed) m.failed += 1;
+  }
+  const biggest = list.reduce((top, f) => (!top || f.wei > top.wei ? f : top), null);
+  return {
+    count: list.length, total: fromUnits(total, 18), failedCount: failed.length, failedTotal: fromUnits(failedWei, 18),
+    average: list.length ? fromUnits(total / BigInt(list.length), 18) : '0',
+    biggest: biggest && { ...biggest, purpose: feePurpose(biggest, transfers) },
+    byKind: FEE_KINDS.filter(k => kinds.has(k)).map(k => ({ kind: k, count: kinds.get(k).count, total: fromUnits(kinds.get(k).wei, 18) })),
+    byMonth: [...months.entries()].sort((a, b) => (a[0] === 'No date' ? 1 : b[0] === 'No date' ? -1 : b[0].localeCompare(a[0])))
+      .map(([month, m]) => ({ month, label: month === 'No date' ? 'No date' : monthName(month), count: m.count, total: fromUnits(m.wei, 18), failed: m.failed })),
+    rows: list.map(f => ({ ...f, purpose: feePurpose(f, transfers) })),
+  };
+}
+export const FEE_CSV_COLUMNS = ['Date (UTC)', 'Network', 'Fee (ETH)', 'Result', 'What it was', 'Method', 'Contract or wallet called', 'Transaction ID', 'Block', 'Explorer link'];
+export function feesCSV(fees, transfers = [], history = {}) {
+  const explorer = typeof history.explorer === 'string' && /^https:\/\/[^\s"]+$/.test(history.explorer) ? history.explorer.replace(/\/$/, '') : '';
+  const rows = [FEE_CSV_COLUMNS.map(csvCell).join(',')];
+  for (const f of feeReport(fees, transfers).rows) {
+    rows.push([f.time ? f.time.slice(0, 19).replace('T', ' ') : '', history.network || '', f.eth, f.failed ? 'Failed' : 'Succeeded', f.purpose, f.method || '', f.to || '', f.hash, f.block ?? '', explorer ? `${explorer}/tx/${f.hash}` : ''].map(csvCell).join(','));
+  }
+  return `\uFEFF${rows.join('\r\n')}\r\n`;
+}
+export const feesCsvName = (history = {}, date = new Date().toISOString().slice(0, 10)) => historyCsvBase(history, 'fynx-fees', date);
+const historyCsvBase = (history, prefix, date) => `${prefix}-${String(history.network || 'network').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}-${date}.csv`;
+// Lines for the copied summary: totals only, no transaction IDs or addresses.
+export function feeSummaryLines(fees, transfers = [], { more = false } = {}) {
+  const r = feeReport(fees, transfers);
+  if (!r.count) return [];
+  const lines = ['', `Network fees you paid: ${r.total} ETH on ${r.count} transaction${r.count === 1 ? '' : 's'}${more ? ' loaded so far' : ''} (average ${r.average} ETH).`];
+  if (r.failedCount) lines.push(`- ${r.failedCount} failed transaction${r.failedCount === 1 ? '' : 's'} still cost ${r.failedTotal} ETH.`);
+  for (const k of r.byKind) lines.push(`- ${k.kind}: ${k.total} ETH (${k.count})`);
+  return lines;
+}

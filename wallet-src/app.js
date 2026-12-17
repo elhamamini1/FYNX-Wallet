@@ -49,7 +49,7 @@ import { parseTokenInput, readToken, tokenVerdict, tokenText, exampleFacts, LEVE
 import { parseTxInput, readTransaction, explainTransaction, txText, exampleTransaction, callRequestText, LEVELS as XC_LEVELS } from './tx-explain.js';
 import { explainRequest, explainMarkdown, checkSignature, proofMessage, cleanDecimals, universalExample, universalV4Example } from './sign-check.js';
 import { bookEntries, entryNote, addWallet, forgetWallet, restoreWallet, bookText, BOOK_SHOWN, networkWarning, NETWORK_NAMES, networkSuggestions, suggestionText, setWalletNetwork } from './address-book.js';
-import { cleanTransfers, filterTransfers, isFiltered, totals as historyTotals, byMonth, counterparties, cleanLabels, setLabel, labelOf, historyCSV, csvName as historyCsvName, summaryText as historySummary } from './history-tools.js';
+import { cleanTransfers, filterTransfers, isFiltered, totals as historyTotals, byMonth, counterparties, cleanLabels, setLabel, labelOf, historyCSV, csvName as historyCsvName, summaryText as historySummary, feeReport, feesCSV, feesCsvName, feeSummaryLines } from './history-tools.js';
 import { OUTREACH_KEY, cleanOutreach, entryFor as outreachEntry, markInvited, markFollowedUp, markAnswer, undoLast as outreachUndo, inviteState, outreachSummary, nextToInvite, trackedElsewhere, outreachHeadline, outreachAttention, outreachReport, outreachReportLines, parseOutreachReport, mergeOutreach } from './pilot-outreach.js';
 import { EMAIL_KEY, draftEmail, draftHeadline, cleanTermsUrl, cleanSignoff, cleanEmailSettings } from './pilot-email.js';
 import { pilotList, inviteCSV, decidedPilot, openStopRequests, pilotSummary, headline as pilotHeadline, cleanSize, cleanCode, DEFAULT_SIZE as PILOT_DEFAULT } from './pilot-invites.js';
@@ -1009,11 +1009,42 @@ function saveWalletNames() { try { if (Object.keys(walletNames).length) localSto
 const historyFilter = () => ({ direction: $('#hx-direction').value, token: $('#hx-token').value, query: $('#hx-query').value, labels: walletNames });
 const shortId = a => (a ? `${a.slice(0, 6)}…${a.slice(-4)}` : 'unknown');
 const utcDay = iso => (iso ? iso.slice(0, 10) : '—');
+// Network fees you paid (test networks: the index reports each sent transaction's fee, failed ones included).
+function renderHistoryFees(fees, transfers, data) {
+  const box = $('#hx-fees'), none = $('#hx-fees-none');
+  if (!fees) { show('#hx-fees', false); none.hidden = !transfers.length; none.textContent = `Fees are not in the ${data.network} history here. Open the explorer to see the fee of each transaction.`; return; }
+  none.hidden = true;
+  const r = feeReport(fees, transfers);
+  box.hidden = false;
+  if (!r.count) {
+    setText('#hx-fees-title', 'Network fees you paid');
+    $('#hx-fee-stats').replaceChildren(el('p', 'hint', 'No transactions sent by this wallet in the loaded history, so no fees.'));
+    $('#hx-fee-kinds').replaceChildren(); $('#hx-fee-months').replaceChildren(); setText('#hx-fee-top', ''); $('#hx-fee-csv').hidden = true; return;
+  }
+  $('#hx-fee-csv').hidden = false;
+  setText('#hx-fees-title', `Network fees you paid: ${r.total} ETH`);
+  const stat = (value, label, warn = false) => { const d = el('div', `hx-fee-stat${warn ? ' is-warn' : ''}`); d.append(el('strong', '', value), el('span', '', label)); return d; };
+  $('#hx-fee-stats').replaceChildren(
+    stat(`${r.total} ETH`, `on ${r.count} transaction${r.count === 1 ? '' : 's'} you sent${data.cursor ? ' (loaded so far)' : ''}`),
+    stat(`${r.average} ETH`, 'average per transaction'),
+    stat(r.failedCount ? `${r.failedTotal} ETH` : 'None', r.failedCount ? `lost on ${r.failedCount} failed transaction${r.failedCount === 1 ? '' : 's'}` : 'failed transactions', r.failedCount > 0));
+  const body = $('#hx-fee-kinds'); body.replaceChildren();
+  for (const k of r.byKind) { const tr = el('tr'); for (const [label, text] of [['What it was', k.kind], ['Transactions', String(k.count)], ['Fees (ETH)', k.total]]) { const td = el('td', '', text); td.dataset.label = label; tr.append(td); } body.append(tr); }
+  const months = $('#hx-fee-months'); months.replaceChildren();
+  for (const m of r.byMonth) { const li = el('li'); li.append(el('strong', '', `${m.label}: ${m.total} ETH`), el('span', 'hint', `${m.count} transaction${m.count === 1 ? '' : 's'}${m.failed ? ` · ${m.failed} failed` : ''}`)); months.append(li); }
+  const top = $('#hx-fee-top'); top.replaceChildren();
+  if (r.biggest) {
+    top.append(`Most expensive: ${r.biggest.eth} ETH · ${r.biggest.purpose}${r.biggest.time ? ` · ${new Date(r.biggest.time).toLocaleString()}` : ''} `);
+    const a = el('a', 'text-button', 'View ↗'); a.href = `${data.explorer}/tx/${r.biggest.hash}`; a.target = '_blank'; a.rel = 'noopener noreferrer'; a.setAttribute('aria-label', `View the most expensive transaction ${r.biggest.hash.slice(0, 10)} on the explorer`); top.append(a);
+  }
+}
 function renderHistory() {
   const data = lastHistory, list = $('#pf-history-list'); list.replaceChildren();
   if (!data) { show('#hx-tools', false); return; }
   const all = cleanTransfers(data.items), filter = historyFilter(), shown = filterTransfers(all, filter);
-  show('#hx-tools', all.length > 0);
+  const fees = Array.isArray(data.fees) ? data.fees : null;
+  show('#hx-tools', all.length > 0 || Boolean(fees?.length));
+  renderHistoryFees(fees, all, data);
   const suspects = poisoningSuspects(all, recipientContext()), flagged = suspectSet(suspects);
   renderPoisoning(suspects, data);
   if (!all.length) list.append(el('li', 'pf-empty', `No matching transfers in this part of the ${data.network} history.`));
@@ -1026,7 +1057,7 @@ function renderHistory() {
     const link = el('a', 'text-button', 'View ↗'); link.href = `${data.explorer}/tx/${item.hash}`; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.setAttribute('aria-label', `View transaction ${item.hash.slice(0, 10)} on the explorer`);
     li.append(el('span', 'pf-dir', item.direction === 'in' ? '↓' : '↑'), main, link); li.firstChild.setAttribute('aria-hidden', 'true'); list.append(li);
   }
-  if (!all.length) return;
+  if (!all.length) { setText('#hx-count', `No transfers in the loaded ${data.network} history.`); $('#hx-totals').replaceChildren(); $('#hx-months').replaceChildren(); $('#hx-people').replaceChildren(); return; }
   setText('#hx-count', `${isFiltered(filter) ? `Showing ${shown.length} of ${all.length}` : `${all.length}`} transfer${all.length === 1 && !isFiltered(filter) ? '' : 's'} on ${data.network}${data.more ? ' · totals cover only the activity loaded here' : ''}.`);
   const body = $('#hx-totals'); body.replaceChildren();
   const rows = historyTotals(shown);
@@ -1356,10 +1387,18 @@ $('#hx-csv').addEventListener('click', () => {
   a.href = url; a.download = historyCsvName(lastHistory); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
   setText('#hx-status', `Downloaded ${shown.length} transfer${shown.length === 1 ? '' : 's'} as a spreadsheet (exact amounts, full addresses and transaction IDs). Keep it private.`);
 });
+$('#hx-fee-csv').addEventListener('click', () => {
+  if (!lastHistory || !Array.isArray(lastHistory.fees)) return;
+  const all = cleanTransfers(lastHistory.items), count = feeReport(lastHistory.fees, all).count;
+  const url = URL.createObjectURL(new Blob([feesCSV(lastHistory.fees, all, lastHistory)], { type: 'text/csv;charset=utf-8' })), a = document.createElement('a');
+  a.href = url; a.download = feesCsvName(lastHistory); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+  setText('#hx-status', `Downloaded the fees of ${count} transaction${count === 1 ? '' : 's'} as a spreadsheet (exact ETH, transaction IDs). Keep it private.`);
+});
 $('#hx-copy').addEventListener('click', async () => {
   if (!lastHistory) return;
   const filter = historyFilter(), shown = filterTransfers(cleanTransfers(lastHistory.items), filter);
-  try { await navigator.clipboard.writeText(historySummary(shown, lastHistory, { filter, more: lastHistory.more })); setText('#hx-status', 'Summary copied: totals and months only, no wallet addresses or transaction IDs.'); }
+  const feeLines = Array.isArray(lastHistory.fees) ? feeSummaryLines(lastHistory.fees, cleanTransfers(lastHistory.items), { more: Boolean(lastHistory.cursor) }) : [];
+  try { await navigator.clipboard.writeText(historySummary(shown, lastHistory, { filter, more: lastHistory.more }) + (feeLines.length ? `${feeLines.join('\n')}\n` : '')); setText('#hx-status', 'Summary copied: totals, months and fees only, no wallet addresses or transaction IDs.'); }
   catch { setText('#hx-status', 'Copying was blocked by the browser. Use “Download spreadsheet” instead.'); }
 });
 $('#hx-forget').addEventListener('click', () => {

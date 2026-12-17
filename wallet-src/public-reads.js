@@ -143,7 +143,12 @@ function feePaid(row,owner){
   if(row?.from?.hash?.toLowerCase()!==owner.toLowerCase()||!hash.test(row.hash)||
     !['ok','error'].includes(row.status)||row.fee?.type!=='actual'||typeof row.fee?.value!=='string'||
     !/^\d{1,78}$/.test(row.fee.value)||BigInt(row.fee.value)>=(1n<<256n))return [];
-  return [{hash:row.hash.toLowerCase(),wei:row.fee.value,failed:row.status==='error'}];
+  // When and what for, if the index says: the block, the time, the contract called and its method name (plain words only).
+  const block=Number.isSafeInteger(row.block_number)?row.block_number:null;
+  const time=typeof row.timestamp==='string'&&Number.isFinite(Date.parse(row.timestamp))?new Date(row.timestamp).toISOString():null;
+  const to=validAddress.test(row.to?.hash||'')?row.to.hash:null;
+  const method=typeof row.method==='string'&&/^[A-Za-z_][\w]{0,39}$/.test(row.method)?row.method:null;
+  return [{hash:row.hash.toLowerCase(),wei:row.fee.value,failed:row.status==='error',block,time,to,method}];
 }
 const streams=['transactions','token-transfers','internal-transactions'];
 async function indexedPage(network,owner,cursor,options){
